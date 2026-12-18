@@ -1,0 +1,12 @@
+.DS_Store
+preview-server.plist
+# Earlier art studies are kept only in the local working directory.
+assets/joya-*.png
+!assets/joya-night.png
+!assets/joya-turn.png
+!assets/joya-palm.png
+assets/flutist.png
+assets/muse.png
+assets/orb.png
+assets/stargazer.png
+assets/zillow-policy.jpg
