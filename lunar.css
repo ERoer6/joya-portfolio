@@ -45,9 +45,6 @@ canvas{display:block;pointer-events:none}
 .project-image-tag{color:var(--blue);display:flex;align-items:center}
 .project-card{transform-origin:50% 60%}
 .project-image{border:0;outline:1px solid #121b921a;outline-offset:-1px}
-.project-card-link .project-image::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 4px,#1b22ab 4px 6px);opacity:0}
-@keyframes comb{0%{clip-path:inset(0 100% 0 0);opacity:.9}50%{opacity:.6}100%{clip-path:inset(0 0 0 100%);opacity:0}}
-html:not(.paused) .project-card-link:is(:hover,:focus-visible) .project-image::before{animation:comb .65s ease both}
 .about-section{grid-template-columns:1fr 1.08fr;gap:0 7vw;padding-block:clamp(46px,5.5vw,105px);background:#e1e4ff}
 .about-copy{align-self:end}
 .instrument{align-self:start}
@@ -135,10 +132,10 @@ html.paused .reveal{clip-path:none!important}
 .halo{width:74%;left:17%;top:9%;border-color:#dbe0ff66}
 
 .print {isolation:isolate;background:#000}
-.print .gesture,.print .rest-arm{position:absolute;inset:0;width:100%;height:100%}
-.print .engraving{position:relative;clip-path:polygon(34% 0,100% 0,100% 100%,0 100%,0 78%,19.5% 78%,20.4% 72%,25% 67%,26.8% 61%,28.6% 56%,31.3% 48%,35% 42%,34% 9%)}
-.print .rest-arm{clip-path:polygon(0 9%,34.1% 9%,35.1% 42%,31.4% 48%,28.7% 56%,27% 61%,25.1% 67%,20.5% 72%,19.6% 78%,0 78%)}
-.print::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse at 50% 26%,#fff9ec 3%,#d2e1ff 35%,#819bff 65%,#3f64dc 95%)}
+.print .gesture{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.print.performing .engraving{visibility:hidden}
+.print.performing .gesture{visibility:visible}
+.print::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse at 48% 25%,#fffdf4 10%,#dbf5ff 47%,#59cde4 76%,#00a6c7 98%)}
 .print{mask:linear-gradient(#000 62%,#000b 82%,transparent 99%),linear-gradient(90deg,transparent,#000 1.5% 78%,transparent 100%);mask-composite:intersect}
 .halo{display:none}
 .hero-stop{display:inline-block;width:.145em;height:.145em;vertical-align:baseline;line-height:0;background:var(--orange);border-radius:50%;color:transparent;margin-left:.035em}
@@ -153,37 +150,30 @@ html.paused .reveal{clip-path:none!important}
 .project-card{position:relative}
 .project-image{aspect-ratio:1.52;isolation:isolate;--cover-bg:#1927ac;--type:white}
 .project-image[data-edition-id]{background:var(--cover-bg)}
-.project-image[data-edition-id="01"]{--cover-bg:radial-gradient(ellipse at 55% 48%,#4256e6,#122097 84%)}
-.project-image[data-edition-id="02"]{--cover-bg:linear-gradient(140deg,#eceeff,#b6beff);--type:#172394}
-.project-image[data-edition-id="03"]{--cover-bg:linear-gradient(138deg,#ffcc98,#ff8155);--type:#36164c}
-.project-image[data-edition-id="04"]{--cover-bg:radial-gradient(ellipse,#39345a,#151731)}
-.project-image[data-edition-id="05"]{--cover-bg:linear-gradient(35deg,#afb8ff,#ede1ff);--type:#202785}
-.project-image[data-edition-id="06"]{--cover-bg:linear-gradient(125deg,#f0ffb7,#ceeb5c);--type:#18271d}
-.project-image[data-edition-id="07"]{--cover-bg:linear-gradient(120deg,#4e1378,#972742)}
-.project-image[data-edition-id="08"]{--cover-bg:radial-gradient(ellipse,#4044a1,#101750)}
+
+.project-image[data-edition-id="01"],.project-image[data-edition-id="08"]{--cover-bg:#102138}
+.project-image[data-edition-id="02"],.project-image[data-edition-id="07"]{--cover-bg:#f5c51b;--type:#102138}
+.project-image[data-edition-id="03"],.project-image[data-edition-id="06"]{--cover-bg:#00a6c7;--type:#09192c}
+.project-image[data-edition-id="04"],.project-image[data-edition-id="05"]{--cover-bg:#e84a3c;--type:#170f19}
 .project-image::after{display:none}
 .project-image-tag{color:var(--type);background:none;left:4%;top:6%;padding:0;font:600 clamp(.6rem,.78vw,.76rem) Menlo,monospace}
 .project-card .project-arrow{right:4%;bottom:6%;color:var(--type);background:none;border:1px solid currentColor;border-radius:50%;width:40px;height:40px}
 .project-card-link:is(:hover,:focus-visible) .project-arrow{background:var(--lime);color:var(--ink);transform:rotate(0) scale(1.08)}
 .project-image-tag,.project-arrow{transition:opacity .25s,transform .25s,background .25s}
 
-.project-image .work-sample{
- 
 
- transition:inset .58s cubic-bezier(.2,.75,.2,1), transform .58s,background .4s;
-}
 .work-sample img{min-height:0;min-width:0}
 
-.work-sample .atlas-visual{width:100%;padding:0;container-type:inline-size;background:none}
-.work-sample .atlas-window{height:96%;width:88%;max-width:none;transform:none;overflow:hidden;padding:5%}
-.work-sample .atlas-window-top{font-size:3.8cqw;padding-bottom:4%}
-.work-sample .atlas-window h4{font-size:9cqw;margin:6% 0}
-.work-sample .atlas-chip{font-size:3.2cqw;padding:2%}
-.work-sample .atlas-lines{margin-top:7%}
-.work-sample .atlas-lines i{height:3px;margin-bottom:4px}
+.work-sample .atlas-visual{padding:0;container-type:size;background:none}
+.work-sample .atlas-window{height:96%;width:min(94cqw,138cqh);max-width:none;transform:none;overflow:hidden;padding:min(4cqw,6cqh);box-shadow:6px 6px 0 #171b2f23}
+.work-sample .atlas-window-top{font-size:min(3.6cqw,5cqh);line-height:1.1;padding-bottom:3cqh}
+.work-sample .atlas-window h4{font-size:min(8.8cqw,11cqh);margin:5cqh 0;line-height:.98}
+.work-sample .atlas-chip{font-size:min(3.3cqw,4.5cqh);line-height:1.15;padding:2cqh}
+.work-sample .atlas-lines{margin-top:4cqh}
+.work-sample .atlas-lines i{height:1.1cqh;margin-bottom:1.5cqh;background:#00a6c74d}
 
 .project-image:has(.work-sample)::before{display:none}
-.project-card.previewing .work-sample{background:#e5e7f8}
+.project-card.previewing .work-sample{background:var(--paper)}
 .previewing .work-sample img{width:100%;height:100%}
 .previewing .atlas-visual{width:80%}
 
@@ -191,7 +181,7 @@ html.paused .reveal{clip-path:none!important}
 .previewing .project-card-link:hover img{transform:none}
 .project-image img{object-fit:contain}
 .project-card .project-meta{padding-top:17px}
-.peek{cursor:pointer;position:absolute;z-index:3;top:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px;margin:2.5% 3%;font:600 .66rem/1 Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;padding:11px 13px;border:0;border-radius:24px;background:#fffef9de;color:#172394}
+.peek{cursor:pointer;position:absolute;z-index:3;top:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px;margin:2.5% 3%;font:600 .66rem/1 Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;padding:11px 13px;border:0;border-radius:24px;background:var(--paper);color:var(--ink)}
 .peek::before{content:"";width:11px;height:11px;box-sizing:border-box;border:1px solid currentColor;border-radius:50%;background:radial-gradient(currentColor 30%,transparent 36%)}
 .peek:hover,.peek[aria-pressed=true]{background:var(--lime);color:#111950}
 .peek[aria-pressed=true]::before{border:0;background:linear-gradient(45deg,transparent 44%,currentColor 45% 54%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 45% 54%,transparent 56%)}
@@ -237,11 +227,11 @@ html.paused .reveal{clip-path:none!important}
  .project-image{aspect-ratio:1.31}
 }
 
-/* One stage per project. The artwork is the foreground of its wire drawing. */
+/* The full sample replaces the drawing on demand. */
 .project-card{--entrance:1;--intro-text:1}
-.project-card .project-image{opacity:clamp(0,calc(var(--entrance)*4),1)}
+.project-card .project-image{opacity:1}
 .project-card-link>:not(.project-image),.project-card .peek{
- opacity:var(--intro-text);translate:0 calc((1 - var(--intro-text))*14px)
+ opacity:var(--intro-text)
 }
 .project-image .work-sample,.hero-piece .work-sample{
  display:grid;position:absolute;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);
@@ -255,7 +245,7 @@ html.paused .reveal{clip-path:none!important}
 .hero-piece .title-art{position:absolute;inset:0;width:100%;height:100%}
 .hero-piece .work-sample{inset:16% 11%;transition:transform .6s}
 .hero-piece .work-caption{left:50%;transform:translateX(-50%);bottom:5%}
-.hero-piece:hover .work-sample,.project-card-link:is(:hover,:focus-visible) .work-sample{transform:scale(1.053)}
+
 .project-card-link:hover .work-sample img{transform:none}
 .project-card.previewing .work-sample{transform:none;inset:0;z-index:3}
 .previewing .work-caption{opacity:0}
@@ -265,24 +255,20 @@ html.paused .reveal{clip-path:none!important}
 .project-card .project-arrow{width:32px;height:32px;bottom:3%;font-size:1.1rem}
 .project-image .work-sample .atlas-visual,.hero-piece .atlas-visual{height:100%;width:min(100%,440px)}
 
-[data-edition-id="01"]:not(.previewing .project-image) .work-sample img{width:auto;aspect-ratio:860/900;border-radius:50%}
-[data-edition-id="01"] .work-sample{inset:13% 15% 11%}
+
 .project-card.previewing .project-image .work-sample{inset:0}
 .hero-piece .zoom-cue,#artifact .dismiss{
  position:absolute;right:3%;top:4%;font:600 .68rem Menlo,monospace;letter-spacing:.06em;
- padding:10px 14px;text-transform:uppercase;color:#172394;background:var(--paper);border-radius:22px
+ padding:10px 14px;text-transform:uppercase;color:var(--ink);background:var(--paper);border-radius:22px
 }
 .hero-piece:hover .zoom-cue,#artifact .dismiss:hover{background:var(--lime)}
 #artifact{position:fixed;inset:0;width:94vw;max-width:1220px;margin:auto;border:0;padding:0;background:transparent;overflow:auto}
 #artifact .dismiss{cursor:pointer;z-index:4;top:12px;right:12px;border:1px solid #1927ac40}
-#artifact::backdrop{background:#080e47cf;backdrop-filter:blur(7px)}
+#artifact::backdrop{background:#101931de;backdrop-filter:blur(7px)}
 #artifact .detail-visual-frame{padding:56px 3% 32px;border:0}
 #artifact .detail-visual-frame img{max-height:72svh;object-fit:contain}
 html.viewing{overflow:hidden}
-@media(prefers-reduced-motion:no-preference){
- html:not(.paused) #artifact[open]{animation:develop .5s cubic-bezier(.2,.8,.2,1)}
- @keyframes develop{from{opacity:.25;clip-path:circle(3%)}to{opacity:1;clip-path:circle(75%)}}
-}
+
 
 @media(max-width:800px){
  .hero-piece{position:relative;order:4;inset:auto;align-self:center;width:min(100%,530px);height:min(78vw,365px)}
@@ -293,3 +279,33 @@ html.viewing{overflow:hidden}
  .work-caption{font-size:.59rem}
  .project-card .project-arrow{width:26px;height:26px}
 }
+
+/* The night sky provides the dark ink for all three poster colours. */
+:root{--ink:#101931;--cobalt:#101931;--blue:#0c4764;--lime:#f5c51b;--orange:#e84a3c;--lagoon:#00a6c7;--violet:#d4edf0;--paper:#fff9e9}
+.hero,.detail-hero{background:radial-gradient(ellipse at 72% 54%,#135067 0%,#10314b 33%,#101931 74%)}
+.hero-deck,.detail-subtitle,.detail-label-row{color:#e6f5f5}
+#moon{box-shadow:0 0 34px #f5c51b5c,0 0 88px #f5c51b44}
+.site-nav a.current,.hero h1 em,.detail-hero[data-accent] h1 em{color:var(--lime)}
+.about-section{background:radial-gradient(ellipse at 27% 45%,#fffdf4 4%,#d9f2ed 58%,#bce6ed)}
+.about-copy em,.section-intro h2 em{color:#00697e}
+.keys button.on{background:var(--lime);color:var(--ink)}
+.approach-card:nth-child(3){background:var(--lagoon)}
+.approach-card:not(:first-child) p{color:var(--ink)}
+.approach-card:first-child p{color:#e3f2ff}
+.detail-credit .eyebrow{color:var(--blue)}
+.detail-next:hover{background:#0b3851}
+.project-card-link:is(:hover,:focus-visible) h3{color:#007089}
+.hero .hero-actions .button:hover,.contact-inner .button:hover{background:white;color:var(--ink)}
+.site-nav .nav-contact:hover{background:var(--lime);color:var(--ink)}
+.contact-section{background:linear-gradient(140deg,#101931 32%,#103e50)}
+/* Keep the source out of the drawing until the ink has unfolded. */
+:is(.project-image,.hero-piece) .work-sample{visibility:hidden;opacity:0;inset:18% 13% 17%}
+.hero-piece .zoom-cue{z-index:2}
+.project-card.previewing .work-sample{background:#f7f3e6;box-shadow:inset 0 0 0 1px #10213826;padding:max(48px,10%) 4% 3%}
+.project-image-tag,.work-caption{pointer-events:none}
+.project-card:not(.previewing) .peek{background:transparent;box-shadow:inset 0 0 0 1px currentColor}
+.project-card:has([data-edition-id="01"],[data-edition-id="08"]) .peek:not(:hover,[aria-pressed=true]){color:var(--paper)}
+.project-card:not(.previewing) .peek:hover{background:var(--paper);color:var(--ink)}
+.project-card .peek:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+.peek[aria-pressed=true]{border:1px solid var(--ink)}
+.about-copy .eyebrow{color:var(--blue)}

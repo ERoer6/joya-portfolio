@@ -7,7 +7,7 @@
     'M 280 25 H 313 Q 346 25 346 51 V 85 H 289 Q 265 85 265 66 Q 265 47 290 47 H 324 Q 324 40 312 40 H 270 Z M 324 60 H 296 Q 286 60 286 66 Q 286 71 296 71 H 324 Z'
   ].join(' ');
   const flare='M 139 1 Q 139 14 153 15 Q 139 16 139 30 Q 138 16 125 15 Q 138 14 139 1';
-  const mark='<svg viewBox="0 0 377 115" role="img" aria-label="Joya"><g transform="translate(26 0) skewX(-13)"><path fill="currentColor" fill-rule="evenodd" d="'+outline+'"/><path fill="#dcfa6b" transform="translate(219 1)" d="'+flare+'"/></g></svg>';
+  const mark='<svg viewBox="0 0 377 115" role="img" aria-label="Joya"><g transform="translate(26 0) skewX(-13)"><path fill="currentColor" fill-rule="evenodd" d="'+outline+'"/><path fill="#f5c51b" transform="translate(219 1)" d="'+flare+'"/></g></svg>';
   document.querySelector('.brand').innerHTML=mark;
   const pen=new Path2D(outline), light=new Path2D(flare);
   function draw(c,x,y,width,color,star){

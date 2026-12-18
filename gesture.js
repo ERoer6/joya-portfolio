@@ -1,111 +1,161 @@
-// A jointed drawing in the coordinate system of the engraving. The shoulder and
-// elbow describe arcs of constant length. A rolled palm turns the knuckles in depth.
+// The original print supplies the ink for a shallow articulated figure.
+// Coordinates are in a 430-unit plate. +Z points towards the reader.
 (() => {
-  const { cos,sin,PI }=Math, lerp=(a,b,u)=>a+(b-a)*u;
-  const clamp=u=>Math.min(1,Math.max(0,u));
-  const ctx=document.querySelector('.gesture').getContext('2d');
-  const print=document.querySelector('.print');
-  const still=print.querySelector('.rest-arm');
-  let previous=-1;
-  const shade=['#172045','#7684b6','#dee7ff','#8c9ccd','#464e81','#151933'];
-  function stroke(points,color,width){
-    ctx.beginPath();
-    for(const [x,y] of points)ctx.lineTo(x,y);
-    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+  'use strict';
+  const plate=document.querySelector('.gesture'), image=document.querySelector('.engraving');
+  const {sin,cos,exp,PI}=Math;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const smooth=(a,b,x)=>{const v=clamp((x-a)/(b-a));return v*v*(3-2*v)};
+  const gl=plate.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+  const scale=430, steps=gl?86:24, pitch=scale/steps;
+  const mesh=[], elements=[], stride=steps+1;
+  const positions=new Float32Array(stride*stride*5);
+  const uv=new Float32Array(stride*stride*2);
+  const shoulder=[154,198,0], elbow=[82,232,12], wrist=[53,132,24];
+  const hip=[202,365,0],neck=[219,158,12];
+  // Bone weights are attached to the print, not to screen positions.
+  function vertex(x,y){
+    const head=smooth(198,142,y)*smooth(121,165,x);
+    const face=exp(-(((x-209)/54)**2+((y-102)/62)**2));
+    const hair=smooth(252,348,x)*smooth(211,147,y);
+    const sleeve=smooth(164,110,x+(y-180)*.30)*smooth(301,274,y);
+    const fore=smooth(117,65,x+(y-222)*.58);
+    const hand=smooth(154,122,y);
+    const depth=52*face+16*head+24*exp(-(((x-221)/112)**2+((y-275)/112)**2))
+       +18*exp(-(((x-319)/40)**2+((y-290)/65)**2));
+    const z=depth*(1-sleeve)+sleeve*(12+12*fore);
+    return {x,y,z,head,hair,sleeve,fore,hand,free:smooth(258,336,x)*smooth(182,286,y)*smooth(377,307,y)};
   }
-  // Draw the contour, lit cross sections and woven ribs of a tapered form.
-  function etch(rows,skin=false,ribs=0){
-    const [x,y,r]=rows[0], [X,Y]=rows.at(-1);
-    const len=Math.hypot(X-x,Y-y)||1,dx=(Y-y)/len,dy=(x-X)/len;
-    const rim=(row,a)=>[row[0]+dx*row[2]*a,row[1]+dy*row[2]*a];
-    const poly=rows.map(row=>rim(row,1)).concat(rows.map(row=>rim(row,-1)).reverse());
-    const breadth=Math.max(...rows.map(p=>p[2]));
-    const shadeLine=ctx.createLinearGradient(x-breadth*dx,y-breadth*dy,x+breadth*dx,y+breadth*dy);
-    (skin?['#222c53','#b1bfe2','#f8f7ff','#d8e6ff','#8899c6','#424a72']:shade)
-      .forEach((color,i)=>shadeLine.addColorStop(i/5,color));
-    ctx.save();
-    stroke(poly,skin?'#e0e6fb':'#acbadd',2);
-    ctx.closePath();ctx.fillStyle=shadeLine;ctx.fill();ctx.clip();
-    if(ribs){
-      for(let i=-ribs;i<=ribs;i++){
-        const a=i/ribs;
-        stroke(rows.map((row,j)=>rim(row,a+.026*sin(j*1.6+a*2))),i%2?'#eff4ff88':'#05091fc9',i%2?1.7:2.6);
-      }
-    }
-    let count=0;
-    for(let j=1;j<rows.length;j++){
-      const a=rows[j-1],b=rows[j],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(skin?2.9:3.25));
-      for(let k=0;k<steps;k++){
-        const t=k/steps,section=a.map((v,i)=>lerp(v,b[i],t)),[u,v]=rim(section,-1),[U,V]=rim(section,1);
-        const bend=section[2]*(skin?.22:.34);
-        ctx.beginPath();ctx.moveTo(u,v);
-        ctx.quadraticCurveTo(section[0]+bend*dy,section[1]-bend*dx,U,V);
-        ctx.strokeStyle=skin?'#0a164ba3':count%3?'#11143477':'#fff5';
-        ctx.lineWidth=skin?1.35:1.6;ctx.stroke();count++;
-      }
-    }
-    ctx.restore();
+  for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
+    const n=j*stride+i;
+    mesh.push(vertex(i*pitch,j*pitch)); uv[n*2]=i/steps;uv[n*2+1]=j/steps;
+    if(i<steps&&j<steps)elements.push(n,n+1,n+stride,n+1,n+stride+1,n+stride);
   }
-  function sleeve(x,y,X,Y,profile){
-    etch(profile.map(([u,r])=>[lerp(x,X,u),lerp(y,Y,u),r]),false,24);
+  const tip=vertex(68,60);
+  let ready=false,renderer;
+  function gpu(){
+    const program=gl.createProgram();
+    function compile(type,src){
+      const shader=gl.createShader(type);
+      gl.shaderSource(shader,src);gl.compileShader(shader);
+      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program,shader);
+    }
+    compile(gl.VERTEX_SHADER,`
+      attribute vec3 position; attribute vec2 tex; attribute vec2 light;
+      varying vec2 vUV; varying vec2 vLight;
+      void main(){
+        vUV=tex;vLight=light;
+        gl_Position=vec4(position.x/215.-1.,1.-position.y/215.,-position.z/500.,1.);
+      }`);
+    compile(gl.FRAGMENT_SHADER,`
+      precision mediump float;
+      varying vec2 vUV; varying vec2 vLight;
+      uniform sampler2D ink;
+      void main(){
+        vec2 p=vUV*430.;
+        // Move the gaze inside the frames, keeping the glasses fixed.
+        vec2 delta=min(abs(p-vec2(189.,95.5)),abs(p-vec2(220.,89.)));
+        float eyes=1.-smoothstep(0.8,5.8,length(delta*vec2(.53,1.)));
+        float shade=texture2D(ink,vUV+vec2(.006,-.0015)*eyes*vLight.y).r;
+        if(shade<.014)discard;
+        gl_FragColor=vec4(vec3(shade*vLight.x),1.);
+      }`);
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    function attribute(name,size,stride,offset){
+      const loc=gl.getAttribLocation(program,name);
+      gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,stride,offset);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW); attribute('tex',2,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,positions.byteLength,gl.DYNAMIC_DRAW);
+    attribute('position',3,20,0);attribute('light',2,20,12);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(elements),gl.STATIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.enable(gl.DEPTH_TEST);
+    return ()=>{
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,positions);
+      gl.drawElements(gl.TRIANGLES,elements.length,gl.UNSIGNED_SHORT,0);
+    };
   }
-  // A finger is a chain of phalanges. The trailing fingers uncurl slightly later.
-  function hand(x,y,q){
-    const theta=.08-1.38*q,roll=.99*q;
-    function project(u,v,z=0){
-      const side=u*cos(roll)+z*sin(roll);
-      return [x+v*sin(theta)+side*cos(theta),y-v*cos(theta)+side*sin(theta)];
-    }
-    const joint=(u,v,r,z)=>[...project(u,v,z),r];
-    const fingers=[[30,110,99],[5,113,101],[-18,106,94],[-38,95,75]];
-    function digit(i){
-      let [u,v,len]=fingers[i],z=0;
-      const f=clamp((q-.052*i)*1.25),curl=i===0?0:(1-f*f*(3-2*f));
-      const radius=10.4-i*.62;
-      const rows=[joint(u,v,radius,z)];
-      for(let k=0;k<3;k++){
-        const bend=curl*[.72,2.03,3.26][k],span=len*[.45,.31,.24][k];
-        const spread=(i===0?.016:(i-1)*-.055)+q*(k-.45)*.19;
-        u+=span*sin(spread)-curl*(k===0?10:-6);
-        v+=span*cos(spread)*cos(bend);z+=span*sin(bend)+q*k*1.65;
-        rows.push(joint(u,v,radius*(1-.071*k),z));
+  // Software renderer for browsers without WebGL. Same skeleton and joint angles.
+  function software(){
+    plate.width=plate.height=860;
+    const c=plate.getContext('2d'), texels=image.naturalWidth/steps;
+    return ()=>{
+      c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,430,430);
+      for(let i=0;i<elements.length;i+=3){
+        const a=elements[i]*5,b=elements[i+1]*5,d=elements[i+2]*5,p=positions;
+        const x=p[a],y=p[a+1],dir=i%6?-1:1;
+        const X=dir===1?b:d,Y=dir===1?d:b;
+        const u=uv[a/5*2]*image.naturalWidth,v=uv[a/5*2+1]*image.naturalHeight;
+        c.save();c.translate(x,y);
+        c.transform((p[X]-x)*dir/texels,(p[X+1]-y)*dir/texels,(p[Y]-x)*dir/texels,(p[Y+1]-y)*dir/texels,0,0);
+        const start=dir>0?0:-texels;
+        c.beginPath();c.moveTo(-dir,-dir);c.lineTo(dir*(texels+2),-dir);c.lineTo(-dir,dir*(texels+2));c.clip();
+        c.drawImage(image,u+start-1,v+start-1,texels+2,texels+2,start-1,start-1,texels+2,texels+2);c.restore();
       }
-      rows.push(joint(u,v+5*cos(curl*3.26),radius*.58,z+3),joint(u,v+8*cos(curl*3.26),1,z+4));
-      for(let k=0;k<rows.length-1;k++){
-        const a=rows[k],b=rows[k+1];
-        ctx.beginPath();ctx.arc(a[0],a[1],a[2]*.98,0,2*PI);
-        ctx.fillStyle='#9cacd7';ctx.fill();
-        etch([a,b],true);
-      }
-    }
-    const thumb=()=>etch([joint(10,35,21,0), joint(25,60,19,6),
-      joint(lerp(7,54,q),lerp(78,79,q),16,18),joint(lerp(-24,77,q),lerp(100,101,q),13,19),
-      joint(lerp(-43,84,q),lerp(109,116,q),10,17),joint(lerp(-49,85,q),lerp(114,122,q),2,15)],true);
-    thumb();
-    etch([joint(0,-14,30),joint(0,12,34),joint(-2,36,32),
-      joint(-3,66,45-6*q),joint(-3,90,47-13*q),joint(0,109,40-18*q)],true);
-    for(let i=0;i<4;i++)digit(i);
-    ctx.save();ctx.globalAlpha=1-clamp((q-.28)*2.6);thumb();ctx.restore();
+    };
   }
-
-  window.drawGesture=(q,ink)=>{
-    const a=.245+.705*q,b=.297+.168*q-.23*sin(PI*q);
-    const ex=520-288*cos(a),ey=597+288*sin(a);
-    const wx=ex-295*sin(b),wy=ey-295*cos(b);
-    if(q!==previous){
-      previous=q;
-      ctx.clearRect(0,0,1254,1254);
-      {
-        ctx.lineJoin='round';ctx.lineCap='round';
-        sleeve(520,597,ex,ey,[[0,88],[.3,108],[.54,96],[.59,102],[.67,91],[.8,86],[.86,92],[1,80],[1.14,72],[1.24,42],[1.28,6]]);
-        sleeve(ex,ey,wx,wy,[[-.26,6],[-.23,34],[-.19,51],[-.1,70],[.05,80],[.18,75],[.23,78],[.32,68],[.5,63],[.58,66],[.68,71],[.72,68],[.78,60]]);
-        hand(wx,wy,q);
-        sleeve(ex,ey,wx,wy,[[.71,59],[.78,53],[.9,47],[.994,50],[1,49]]);
-      }
+  function start(){
+    try{renderer=gl?gpu():software();ready=true}
+    catch{ready=false}
+    window.lunar?.refresh();
+  }
+  if(image.naturalWidth)start();else image.addEventListener('load',start,{once:true});
+  plate.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;plate.parentElement.classList.remove('performing')});
+  plate.addEventListener('webglcontextrestored',start);
+  // Compose local rotations from wrist to pelvis, with a separate neck joint.
+  function joint([x,y,z],roll,yaw,pitch){
+    const c=cos(roll),s=sin(roll),a=cos(yaw),b=sin(yaw),m=cos(pitch),n=sin(pitch);
+    return (p,k)=>{
+      if(!k)return;
+      const u=p.x-x,v=p.y-y,w=p.z-z;
+      const h=m*v-n*w,l=m*w+n*v,r=u*a+l*b;
+      p.x+=(c*r-s*h-u)*k;p.y+=(s*r+c*h-v)*k;p.z+=(a*l-b*u-w)*k;
+    };
+  }
+  const pos={};
+  window.drawGesture=(q,t,still)=>{
+    if(!ready||still){
+      plate.parentElement.classList.remove('performing');
+      return {x:68,y:60};
     }
-    // The original still is revealed only at rest, before the wrist starts moving.
-    still.style.opacity=1-ink;
-    ctx.canvas.style.opacity=ink;
-    return {wx,wy};
+    const arc=sin(PI*q),breath=sin(1.9*t),sway=sin(.89*t);
+    const look=smooth(.01,.68,q);
+    const body=joint(hip,-.065*q+.059*arc+.009*sway,-.147*q+.016*sway,-.065*q+.009*breath);
+    const head=joint(neck,.19*look-.09*arc+.019*sin(t*1.25),-.24*look,.065*arc-.155*q+.016*breath);
+    const upper=joint(shoulder,-.48*q+.046*arc,-.24*q,.018*breath);
+    const lower=joint(elbow,.59*q-.17*arc+.017*breath,.18*q,-.69*q);
+    const palm=joint(wrist,-.22*q+.13*arc,.04*arc,.49*q);
+    const other=joint([280,203,0],.148*q+.024*breath,-.26*q,0);
+    function pose(v,n){
+      const p=pos;
+      p.x=v.x;p.y=v.y;p.z=v.z;
+      palm(p,v.sleeve*v.hand);lower(p,v.sleeve*v.fore);upper(p,v.sleeve);
+      other(p,v.free);head(p,v.head);body(p,1);
+      const wind=sin(2*t-v.x*.025)+arc*2;
+      p.y+=v.hair*wind*5-1.3*breath*smooth(385,176,v.y);
+      const projection=1050/(1050+v.z-p.z);
+      positions[n]=(p.x-215)*projection+215+q*26+arc*8;
+      positions[n+1]=(p.y-215)*projection+215+q*7;
+      positions[n+2]=p.z;
+      positions[n+3]=1+.12*arc*cos(v.x*.018)+.045*breath*v.head;
+      positions[n+4]=look;
+    }
+    for(let i=0;i<mesh.length;i++)pose(mesh[i],5*i);
+    renderer();
+    plate.parentElement.classList.add('performing');
+    pose(tip,0);
+    return {x:positions[0],y:positions[1]};
   };
 })();

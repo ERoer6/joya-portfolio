@@ -73,7 +73,7 @@
         <div class="project-meta"><span>${escapeHtml(project.number)} / ${escapeHtml(project.type)}</span><span>${escapeHtml(project.year)}</span></div>
         <h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.subtitle)}</p>
       </a>
-      <button class="peek" type="button" aria-pressed="false" aria-controls="sample-${project.number}" aria-label="Enlarge ${escapeHtml(project.title)}" data-name="${escapeHtml(project.title)}"><span>Enlarge</span></button>
+      <button class="peek" type="button" aria-pressed="false" aria-controls="sample-${project.number}" aria-label="Preview ${escapeHtml(project.title)}" data-name="${escapeHtml(project.title)}"><span>Preview</span></button>
     </article>`;
   }
 
@@ -88,8 +88,8 @@
       if(!button)return;
       const show=button.parentElement.classList.toggle("previewing");
       button.setAttribute("aria-pressed",String(show));
-      button.firstElementChild.textContent=show?"Close":"Enlarge";
-      button.setAttribute("aria-label",(show?"Close preview of ":"Enlarge ")+button.dataset.name);
+      button.firstElementChild.textContent=show?"Close":"Preview";
+      button.setAttribute("aria-label",(show?"Close preview of ":"Preview ")+button.dataset.name);
       window.lunar.refresh();
     });
     grid.addEventListener("keydown",event=>{
@@ -134,7 +134,7 @@
     ].filter(Boolean).join("");
     root.innerHTML = `
       <section class="detail-hero section-pad" data-accent="${escapeHtml(project.accent)}">
-        <button type="button" class="hero-piece" data-edition-id="${project.number}" aria-haspopup="dialog" aria-label="See full project preview">${sculpture(project,"title-art")}<div class="work-sample">${visual}</div><span class="work-caption">${escapeHtml(project.caption)}</span><span class="zoom-cue">Enlarge ↗</span></button>
+        <button type="button" class="hero-piece" data-edition-id="${project.number}" aria-haspopup="dialog" aria-label="See full project preview">${sculpture(project,"title-art")}<div class="work-sample">${visual}</div><span class="work-caption">${escapeHtml(project.caption)}</span><span class="zoom-cue">Preview ↗</span></button>
         <a class="back-link" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
         <div class="detail-label-row"><span>${window.lunar.phase(index)} ${escapeHtml(project.number)} / SELECTED WORK</span><span>${escapeHtml(project.category)} · ${escapeHtml(project.year)}</span></div>
         <h1>${escapeHtml(project.title.split(" ").slice(0,-1).join(" "))} <em>${escapeHtml(project.title.split(" ").slice(-1)[0])}</em></h1>
