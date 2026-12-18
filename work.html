@@ -8,21 +8,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=saturn1">
-  <link rel="stylesheet" href="lunar.css?v=eight-02">
+  <link rel="stylesheet" href="styles.css?v=sound-02">
+  <link rel="stylesheet" href="lunar.css?v=sound-03">
   <script defer src="joya.js?v=saturn1"></script>
-  <script defer src="editions.js?v=ev-retail-1"></script>
-  <script defer src="lunar.js?v=eight-02"></script>
-  <script defer src="projects.js?v=ev-retail-1"></script>
+  <script defer src="editions.js?v=sound-02"></script>
+  <script defer src="lunar.js?v=sound-03"></script>
+  <script defer src="projects.js?v=sound-02"></script>
   <script defer src="towns.js?v=2"></script>
-  <script defer src="exhibits.js?v=ev-retail-1"></script>
-  <script defer src="portfolio.js?v=ev-retail-1"></script>
-  <link rel="stylesheet" href="cases.css?v=ev-retail-1">
+  <script defer src="exhibits.js?v=sound-02"></script>
+  <script defer src="portfolio.js?v=sound-02"></script>
+  <link rel="stylesheet" href="cases.css?v=sound-02">
 </head>
 <body id="top" data-page="work">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Jiayue Zhang, home">Joya</a>
+    <audio id="soundtrack" loop preload="auto" data-src="assets/moonlit-current.mp3"></audio>
+    <button type="button" id="play" data-music aria-label="Play music, Moonlit Current" title="Play music">
+      <span class="music-icon" aria-hidden="true"></span>
+      <span class="music-label" aria-hidden="true"><span>Play </span>music</span>
+      <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <span class="audio-error" role="status"></span>
     <button type="button" id="motion" aria-pressed="false" hidden>Pause motion</button>
     <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation"><a href="index.html#work">Work <span>01</span></a><a href="index.html#about">About <span>02</span></a><a href="index.html#approach">Approach <span>03</span></a><a href="index.html#contact" class="nav-contact">Contact <span aria-hidden="true">↗</span></a></nav>

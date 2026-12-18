@@ -346,11 +346,49 @@ html.viewing{overflow:hidden}
 .about-copy a:hover{color:var(--lime)}
 .about-section :focus-visible{outline-color:var(--paper);outline-offset:4px}
 .soundtrack{grid-area:player;display:flex;gap:18px;align-items:center;width:min(100%,420px)}
-#play{cursor:pointer;flex:none;display:grid;place-items:center;width:56px;aspect-ratio:1;border-radius:50%;border:none;color:var(--ink);background:var(--lime);transition:background .22s,transform .22s}
-#play::before{content:"";display:block;width:16px;height:18px;background:currentColor;clip-path:polygon(12% 0,100% 50%,12% 100%)}
-#play.playing::before{clip-path:polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%)}
-#play:is(:hover,:focus-visible){background:var(--paper)}
-#play:active{transform:scale(.94)}
+/* Keep the transport next to the wordmark on both the index and case pages. */
+#play {display:flex;align-items:center;justify-content:center;gap:9px;flex:none;cursor:pointer;padding:4px 10px 4px 4px;min-height:44px;margin-left:clamp(14px,2.4vw,40px);margin-right:auto;border:1px solid #ffefd373;border-radius:30px;background:transparent;color:var(--lime)}
+#play .music-icon {display:grid;place-items:center;background:currentColor;width:33px;height:33px;border-radius:50%}
+#play .music-label {font-size:12px;font-weight:600;white-space:nowrap;min-width:73px}
+@media(max-width:980px){
+  #play .equalizer {display:none}
+}
+@media(max-width:440px){
+  #play .music-label {min-width:0;font-size:11px;text-transform:capitalize}
+  #play .music-label span {display:none}
+}
+.music-icon::before {content:"";width:12px;height:14px;background:var(--wine);clip-path:polygon(12% 0,100% 50%,12% 100%)}
+.playing .music-icon::before {clip-path:polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%)}
+#play:is(:hover,:focus-visible) {color:var(--paper);border-color:currentColor}
+#play:active {transform:scale(.96)}
+.equalizer {display:flex;gap:3px;align-items:center;height:22px}
+.equalizer i {width:2px;border-radius:3px;background:currentColor;height:8px}
+.equalizer i:nth-child(2) {height:15px;animation-delay:-.19s}
+.equalizer i:nth-child(3) {height:22px;animation-delay:-.37s}
+.equalizer i:nth-child(4) {height:13px;animation-delay:-.52s}
+.equalizer i:nth-child(5) {height:7px;animation-delay:-.28s}
+.playing .equalizer i {animation-name:meter-pulse;animation-duration:.62s;animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out}
+@keyframes meter-pulse {from{transform:scaleY(.32)}to{transform:scaleY(1)}}
+.site-header #motion {margin-left:clamp(10px,1.5vw,26px)}
+.site-header #play:has(~ #motion:not([hidden])) {margin-right:0}
+.audio-error:not(:empty) {position:absolute;top:100%;left:5vw;padding:12px;background:var(--ink)}
+@media(max-width:980px) and (min-width:801px){
+  .site-header {padding-inline:3vw}
+  .site-nav {gap:1.9vw}
+  .site-nav .nav-contact {gap:8px;padding-inline:10px}
+}
+@media(max-width:440px){
+  #play {margin-left:12px;padding:4px;min-width:44px;border:none}
+  #play .music-icon {width:36px;height:36px}
+  #play {gap:5px}
+  .site-header #motion {margin-left:5px}
+}
+@media(max-width:360px) {
+  .site-header {padding-inline:12px}
+  .site-header .brand svg {width:84px}
+  #play {margin-left:6px}
+  .site-header #motion {font-size:.63rem;padding-inline:2px}
+}
 .record{min-width:0;flex:1}
 .record-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .record-title strong{font-weight:600;font-size:1.06rem;letter-spacing:-.02em}
@@ -369,7 +407,6 @@ html.viewing{overflow:hidden}
 }
 @media(max-width:440px){
   .soundtrack{gap:14px}
-  #play{width:48px}
   .record-title strong{font-size:.96rem}
   #elapsed{font-size:.64rem}
 }

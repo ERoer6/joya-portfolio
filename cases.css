@@ -108,10 +108,10 @@
  .case-note summary {gap:10px}
 }
 
-/* The index opens on the work. A separate control reveals the line drawing. */
+/* Fit the original between the title and caption when the line drawing opens. */
 .project-card .project-image .work-sample,
 .project-card.previewing .project-image .work-sample {
-  visibility:visible;opacity:1;inset:17% 5% 15%;padding:0;background:none;box-shadow:none;
+  visibility:hidden;opacity:0;inset:17% 5% 15%;padding:0;background:none;box-shadow:none;
 }
 .project-card .project-image[data-edition-id="06"] .work-sample {overflow:hidden;inset-inline:10%}
 .project-card .project-image[data-edition-id="06"] .work-sample img {object-fit:cover;object-position:top}
@@ -216,4 +216,14 @@
 @media(max-width:600px) {
   .county-list .county {grid-template-columns:1fr auto}
   .raw-pair+.source-files {font-size:.84rem;gap:12px}
+}
+
+.reader-bar [data-music] {margin-right:auto;color:var(--lime)}
+.reader-bar .page-controls + [data-music] {margin-right:0}
+@media(max-width:420px){
+  .reader-bar {padding-inline:8px;gap:5px}
+  .reader-bar>button,.reader-bar>a {padding-inline:7px;font-size:.74rem}
+}
+@media(max-width:355px){
+  .reader-bar>button,.reader-bar>a {padding-inline:4px;font-size:.69rem}
 }

@@ -9,20 +9,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=saturn1">
-  <link rel="stylesheet" href="lunar.css?v=eight-02">
+  <link rel="stylesheet" href="styles.css?v=sound-02">
+  <link rel="stylesheet" href="lunar.css?v=sound-03">
   <script defer src="joya.js?v=saturn1"></script>
-  <script defer src="editions.js?v=ev-retail-1"></script>
+  <script defer src="editions.js?v=sound-02"></script>
   <script defer src="gesture.js?v=saturn1"></script>
-  <script defer src="lunar.js?v=eight-02"></script>
-  <script defer src="projects.js?v=ev-retail-1"></script>
-  <script defer src="portfolio.js?v=ev-retail-1"></script>
-  <link rel="stylesheet" href="cases.css?v=ev-retail-1">
+  <script defer src="lunar.js?v=sound-03"></script>
+  <script defer src="projects.js?v=sound-02"></script>
+  <script defer src="portfolio.js?v=sound-02"></script>
+  <link rel="stylesheet" href="cases.css?v=sound-02">
 </head>
 <body id="top" data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Jiayue Zhang, home">Joya</a>
+    <audio id="soundtrack" loop preload="auto" data-src="assets/moonlit-current.mp3"></audio>
+    <button type="button" id="play" data-music aria-label="Play music, Moonlit Current" title="Play music">
+      <span class="music-icon" aria-hidden="true"></span>
+      <span class="music-label" aria-hidden="true"><span>Play </span>music</span>
+      <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <span class="audio-error" role="status"></span>
     <button type="button" id="motion" aria-pressed="false" hidden>Pause motion</button>
     <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
@@ -81,15 +88,12 @@
         <p>Away from the keyboard, I play the flute. The moons here are a nod to my name. In Mandarin, “yue” sounds like the word for moon.</p>
       </div>
       <div class="soundtrack reveal" data-reveal="music" role="group" aria-label="Portfolio soundtrack">
-        <audio preload="metadata" src="assets/moonlit-current.mp3"></audio>
-        <button type="button" id="play" aria-label="Play Moonlit Current"></button>
         <div class="record">
           <div class="record-title"><strong>Moonlit Current</strong><span id="elapsed">0:00 / 1:04</span></div>
           <div class="scrub">
             <canvas aria-hidden="true"></canvas>
             <input type="range" min="0" max="64.35" value="0" step="0.1" aria-label="Seek in Moonlit Current" aria-valuetext="0:00 of 1:04">
           </div>
-          <span class="audio-error" role="status"></span>
         </div>
       </div>
     </section>

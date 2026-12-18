@@ -30,8 +30,12 @@ From this directory, run `python3 -m http.server 8788 --bind 127.0.0.1`. Open `h
 
 ## Original work
 
-The index defaults to original work. The Line art toggle restores the animated illustration. Use the arrows or thumbnails on a case page to switch items. Select Enlarge to read the original, Zoom in to inspect details and Escape to close the reader. The interactive example below each gallery is separate from the original record.
+Each cover starts with a line drawing. Hover for a moment or focus the project link with the keyboard to see a preview. On a touchscreen, tap Preview and Close. Opening a case takes you directly to the project materials. Use the arrows or thumbnails on a case page to switch items. Select Enlarge to read the original, Zoom in to inspect details and Escape to close the reader. The interactive example below each gallery is separate from the original record.
 
 The course planner images are thesis figures. Campus Homes and Life English were captured from local builds, with a temporary sample database for Life English. The presentation pages and engineering poster are individual PDF renders. The research paper includes pages 2–10. The six EV slides and PDF use the shared DataBridge presentation dated December 8. The retail chart is a new analysis of the submitted synthetic data. The source pair, data notes and distribution CSV are available alongside it.
 
 FORGE uses the final English-captioned export with AI voice-over (112.9 seconds). Its time links follow the narration script. The film checks Camera B’s mass and identifies a missing flight test. The separate poster exercise calculates the difference between two cameras.
+
+## Music
+
+The header controls Moonlit Current on the index and on all project pages. Playback starts on load where allowed, otherwise the first click, tap or activation key starts it. The track loops and the About section has a seekable waveform. Playback preference and position carry across page loads in the current tab. The FORGE film temporarily pauses the music for narration. The motion preference controls animation separately.

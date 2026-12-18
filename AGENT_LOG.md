@@ -19,3 +19,7 @@ I asked Codex to foreground original materials across the eight projects and loc
 ## Presentation and pricing corrections
 
 I flagged the earlier EV draft and asked to replace the handwritten retail image. Codex retrieved the shared six-slide DataBridge PowerPoint and rendered each page, then aligned the example and case text with the weighted results. For the retail case, Codex calculated price differences from the synthetic course export and plotted the 48,327 pairs with prices for both store types. The website also shows selected columns from two submitted rows and links to their full CSV records.
+
+## Music and cover interactions
+
+I asked to restore the illustrated covers with hover previews and to make the music controls available throughout the site. Codex moved the playback button into the fixed header, retained the About waveform and restored the transition from line art to original work. Browser testing covered the soundtrack loop, session position, a simulated autoplay block, video narration, keyboard focus and touch previews.

@@ -73,7 +73,7 @@
         <div class="project-meta"><span>${escapeHtml(project.number)} / ${escapeHtml(project.type)}</span><span>${escapeHtml(project.year)}</span></div>
         <h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.subtitle)}</p>
       </a>
-      <button class="peek" type="button" aria-pressed="false" aria-controls="sample-${project.number}" aria-label="Show line art for ${escapeHtml(project.title)}" data-name="${escapeHtml(project.title)}"><span>Line art</span></button>
+      <button class="peek" type="button" aria-pressed="false" aria-controls="sample-${project.number}" aria-label="Preview ${escapeHtml(project.title)}" data-name="${escapeHtml(project.title)}"><span>Preview</span></button>
     </article>`;
   }
 
@@ -89,13 +89,27 @@
       if(!button)return;
       const show=button.parentElement.classList.toggle("previewing");
       button.setAttribute("aria-pressed",String(show));
-      button.firstElementChild.textContent=show?"Original":"Line art";
-      button.setAttribute("aria-label",(show?"Show original for ":"Show line art for ")+button.dataset.name);
+      button.firstElementChild.textContent=show?"Close":"Preview";
+      button.setAttribute("aria-label",(show?"Close preview of ":"Preview ")+button.dataset.name);
       window.lunar.refresh();
     });
     grid.addEventListener("keydown",event=>{
       if(event.key==="Escape") event.target.closest(".previewing")?.querySelector(".peek").click();
     });
+    // A scroll alone must not open the preview under a stationary pointer.
+    grid.addEventListener('pointermove', event=>{
+      if(event.pointerType==='touch')return;
+      const region=event.target.closest('.project-image');
+      if(region && !region.classList.contains('pointed')){
+        region.classList.add('pointed');
+        region.addEventListener('pointerleave',()=>{
+          region.classList.remove('pointed');
+          window.lunar.refresh();
+        },{once:true});
+        window.lunar.refresh();
+      }
+    });
+    grid.addEventListener('focusout',()=>window.lunar.refresh());
     function update() {
       const shown = active === "All" ? projects : projects.filter(project => project.category === active);
       grid.innerHTML = shown.map(card).join("");
@@ -143,7 +157,7 @@
         <div class="source-files"><a href="${pair}" download>Source rows (CSV) ↓</a><a href="${project.distribution}" download>Price gaps (CSV) ↓</a><a href="${guide}" target="_blank" rel="noopener">Data notes ↗</a></div>` : ""}
       </div>
       <dialog id="reader" aria-label="Enlarged project work">
-        <div class="reader-bar">${steps}<button type="button" class="size-toggle" aria-pressed="false">Zoom in</button><a target="_blank" rel="noopener">Original ↗</a><button type="button" class="dismiss">Close ×</button></div>
+        <div class="reader-bar">${steps}<button type="button" data-music>Play music</button><button type="button" class="size-toggle" aria-pressed="false">Zoom in</button><a target="_blank" rel="noopener">Original ↗</a><button type="button" class="dismiss">Close ×</button></div>
         <div class="reader-sheet" tabindex="0" aria-label="Image viewport"><img alt=""></div>
         <p aria-live="polite" class="reader-title"></p>
       </dialog>`;

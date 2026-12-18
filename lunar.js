@@ -168,7 +168,7 @@
     c.restore();
   }
   // Cache the printed sky and ridgelines. Only the water and starlight move.
-  const landscape=$(".nocturne"), music=$(".soundtrack audio");
+  const landscape=$(".nocturne"), music=$("#soundtrack");
   let print, breath=0;
   const ink="#101e35";
   function printNight(w,h,x,y,r,horizon,mobile,d){
@@ -730,18 +730,30 @@
   // RMS envelope of the final track, at about 16 samples per second.
   const levels=Array.from("a9988888767877668765555543443336a98877665566545aa987aa876aa865cdcba9877788766ba87665544a9865dccaaa988799887bccb987655443335988779baa89bccaccddbddab78898accbbbbaa97aa988acccccbb99aa96bbbbbcbcbbcbbcaa9877adec8aaa98cddccddcddddcbadeefeeeeb88776998889bbb88bbbabcbbbaaa979a988dcddcddbcecdebabcddddddb9aaa8accdcccbb99bcca9bbbbcbbb78abc9bcccbbbcbbbcccaaaaa99776543333449a9989ca99bbba8bcba887755aa876ddba898877bb978cb98777657ba98aedcaaa9989bcb9bcba9987659dddceedcba87766665557765556776589987bbbbccbbaddcbacddedfebabba8acbbbb9aaabba99bdcccdccaccc9eeeefeeecadefcbdddddcc98bab9efffefffeffefffffc9988776659eeedccccadefebbabbbbb989997bdcbccbba9bbb9ceddcccc99cddbdefeeeedbbddd9defdbddb7accabeeedddddddedcb9aa987bddd99bba6bcdedcedceecdecbdcba9a9879aba9bbaaa999779aba89999aaaa78abb8baabaaaa99bbaa988888cefeabcba8bbbbabba98aaa879bcccdccceedebbaa98abccb9bbaa9abcdbddbcb88887bbccbcccbaaaaa979a988888886788759bbbbbbbbbbbbccbbbbbcbbbaaba9a954444368776665655554455554449a987543333322211111111111111100000000000000000000000000000000000000000000000",v=>parseInt(v,16)/15);
   function player(){
-    const toggle=$("#play"), range=$(".scrub input"), wave=$(".scrub canvas");
+    const range=$(".scrub input"), wave=$(".scrub canvas");
+    const buttons=all("[data-music]"), film=$(".source-stage video");
     const time=$("#elapsed"),error=$(".audio-error");
     const format=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
     function update(){
+      const playing=!music.paused;
+      const action=playing?"Pause":"Play";
+      for(const button of buttons){
+        const title=blocked&&!playing&&wanted?"Click to play music. Autoplay was blocked.":action+" music";
+        if(button.title===title && button.getAttribute("aria-label"))continue;
+        button.classList.toggle("playing",playing);
+        button.setAttribute("aria-label",action+" music, Moonlit Current");
+        button.title=title;
+        const verb=button.querySelector(".music-label span");
+        if(verb)verb.textContent=action+" ";
+        else button.textContent=action+" music";
+      }
+      if(!wave)return;
       const duration=Number.isFinite(music.duration)?music.duration:64.35;
       range.max=duration;
       range.value=music.currentTime;
       const current=clamp(music.currentTime/duration);
       time.textContent=format(music.currentTime)+" / "+format(duration);
       range.setAttribute("aria-valuetext",time.textContent.replace(" / "," of "));
-      toggle.classList.toggle("playing",!music.paused);
-      toggle.setAttribute("aria-label",(music.paused?"Play":"Pause")+" Moonlit Current");
       const [c,w,h]=canvas(wave);
       const n=Math.floor(w/4);
       c.lineCap="round";
@@ -755,24 +767,82 @@
       if(current>0)line(c,w*current,2,w*current,h-2,paper,1.65);
       refresh();
     }
-    const failed=()=>{error.textContent="Can’t play this track. Try reloading the page.";};
-    toggle.addEventListener("click",async()=>{
-      if(!music.paused){music.pause();return;}
+    const preference="joya-music";
+    const position="joya-track-time";
+    const read=key=>{try{return sessionStorage.getItem(key);}catch{return null;}};
+    const save=(key,value)=>{try{sessionStorage.setItem(key,String(value));}catch{}};
+    let wanted=read(preference)!=="off", active=true, blocked=false;
+    const failed=()=>{error.textContent="Music unavailable. Try reloading the page.";};
+    function resume(){
+      if(!active||!wanted||!music.src||!music.paused||(film&&!film.paused))return;
+      music.play().catch(e=>{
+        if(e.name==="NotAllowedError")blocked=true;
+        else if(e.name!=="AbortError")failed();
+        update();
+      });
+    }
+    function restore(){
+      wanted=read(preference)!=="off";
+      const at=Number(read(position));
+      if(music.duration && at>=0 && at<music.duration)music.currentTime=at;
+      update();
+      resume();
+    }
+    for(const button of buttons)button.addEventListener("click",()=>{
+      wanted=music.paused;
+      save(preference,wanted?"on":"off");
       error.textContent="";
-      try{await music.play();}catch(e){if(e.name!=="AbortError")failed();}
+      if(!wanted){blocked=false;music.pause();update();return;}
+      if(film&&!film.paused)film.pause();
+      resume();
     });
-    range.addEventListener("input",()=>{
-      music.currentTime=+range.value;
+    // A blocked autoplay request can be retried on a trusted interaction.
+    function unlock(e){
+      if(!blocked||!e.isTrusted||e.target.closest?.("[data-music],video,[data-time]"))return;
+      if(e.type==="keydown"&&(e.repeat||e.metaKey||e.ctrlKey||e.altKey||["Tab","Escape","Shift","Control","Alt","Meta"].includes(e.key)))return;
+      resume();
+    }
+    document.addEventListener("pointerdown",e=>{
+      if(e.pointerType==="mouse" && e.button===0)unlock(e);
+    },true);
+    document.addEventListener("pointerup",e=>{
+      if(e.pointerType!=="mouse")unlock(e);
+    },true);
+    document.addEventListener("click",unlock,true);
+    document.addEventListener("keydown",unlock);
+    music.addEventListener("playing",()=>{blocked=false;error.textContent="";});
+    film?.addEventListener("play",()=>music.pause());
+    film?.addEventListener("pause",resume);
+    range?.addEventListener("input",()=>{
+      if(music.readyState)music.currentTime=+range.value;
       update();
     });
-    ["loadedmetadata","timeupdate","play","pause","ended","seeked"].forEach(name=>music.addEventListener(name,update));
+    music.addEventListener("loadedmetadata",restore,{once:true});
+    ["timeupdate","play","pause","seeked"].forEach(name=>music.addEventListener(name,update));
     music.addEventListener("error",failed);
-    if(music.error)failed();
-    new ResizeObserver(update).observe(wave);
+    if(wave)new ResizeObserver(update).observe(wave);
+    window.addEventListener("pagehide",()=>{
+      active=false;
+      if(music.readyState)save(position,music.currentTime);
+      music.pause();
+    });
+    window.addEventListener("pageshow",e=>{
+      if(e.persisted){active=true;restore();}
+    });
+    // Local previews have no byte-range support. A blob keeps the waveform seekable.
+    const src=music.dataset.src;
+    function loadTrack(url){
+      music.src=url;
+      resume();
+    }
+    if(["localhost","127.0.0.1","[::1]"].includes(location.hostname)){
+      fetch(src).then(response=>{
+        if(!response.ok)throw new Error("Missing soundtrack");
+        return response.blob();
+      }).then(blob=>loadTrack(URL.createObjectURL(blob))).catch(()=>loadTrack(src));
+    }else loadTrack(src);
     update();
-    document.addEventListener("keydown",e=>{if(e.key==="Escape")music.pause();});
-    window.addEventListener("pagehide",()=>music.pause());
-    moon.addEventListener("click",()=>{
+    moon?.addEventListener("click",()=>{
       phaseFrom=phaseIndex;
       phaseIndex=(phaseIndex+1)%8;
       phaseAt=pulse=clock;
@@ -806,7 +876,8 @@
   }
   function start(){
     started=true;
-    if(hero){player();readInk();}
+    player();
+    if(hero)readInk();
     setScenes();
     window.addEventListener("resize",refresh);
     window.addEventListener("scroll",refresh,{passive:true});

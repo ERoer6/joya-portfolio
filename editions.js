@@ -102,7 +102,7 @@
       const next=el.classList.contains("next-art");
       const region=card||el.parentElement;
       if(id&&!next) el.style.setProperty('--link-name','edition-'+id);
-      return {el,id,card,next,region,sample:region.querySelector(".work-sample"),paths:id?model(id):null,c:el.getContext('2d'),x:0,y:0,p:card?1:0};
+      return {el,id,card,next,region,sample:region.querySelector(".work-sample"),paths:id?model(id):null,c:el.getContext('2d'),x:0,y:0,p:0};
     });
   }
   function circle(c,x,y,r,fill){
@@ -116,11 +116,18 @@
     const color=card?ink[id]:!next?"#102540":'#94e4f5',highlight=card?accent[id]:!next?"#7d2027":'#f6bb34';
     const active=hit&&!still&&!next;
     const sample=s.sample;
-    // The original stays readable until the visitor explicitly opens the drawing.
-    const expanded=card && !card.classList.contains('previewing');
-    const target=expanded?1:0;
+    const expanded=card?.classList.contains('previewing');
+    // Let a real pointer move start the reveal, including the first movement
+    // after entering the window. Scrolling under a parked cursor does not.
+    const inside=card && card.querySelector('.project-image').classList.contains('pointed');
+    if(!inside || expanded)s.entered=null;
+    else if(s.entered==null)s.entered=t;
+    const hover=inside && (still || t-s.entered>.38);
+    const focused=card?.querySelector('.project-card-link').matches(':focus-visible');
+    const preview=expanded||focused||hover;
+    const target=preview?1:0;
     const lag=1-expDecay(dt,target ? .28 : .20);
-    s.p=still?Number(!!expanded):s.p+(target-s.p)*lag;
+    s.p=still?target:s.p+(target-s.p)*lag;
     if(Math.abs(s.p-target)<.001)s.p=target;
     const fold=s.p*s.p*(3-2*s.p);
     const inkIn=clamp((fold-.46)/.54);
@@ -129,7 +136,7 @@
       sample.style.opacity=inkIn;
       sample.style.visibility=inkIn>0?'visible':'hidden';
     }
-    if(fold===1&&expanded)return;
+    if(fold===1&&preview)return;
     const progress=still||next?1:card?Number(region.dataset.visible??0):clamp(t*.9);
     const follow=1-expDecay(dt,.15);
     s.x+=((active?mx/w*2-1:0)-s.x)*follow;
