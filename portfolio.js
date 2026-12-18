@@ -1,6 +1,9 @@
 (() => {
   "use strict";
-  const projects = Array.isArray(window.PORTFOLIO_PROJECTS) ? window.PORTFOLIO_PROJECTS : [];
+  const twoDigits = n => String(n).padStart(2, "0");
+  const projects = (window.PORTFOLIO_PROJECTS || []).map((project, i) => ({
+    ...project, number: twoDigits(i + 1), phase: Math.round(8 * i / window.PORTFOLIO_PROJECTS.length)
+  }));
   document.documentElement.classList.add("js");
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[char]);
@@ -54,7 +57,7 @@
   }
 
   function sculpture(project, context) {
-    return `<canvas aria-hidden="true" data-edition="${project.number}" class="sculpture ${context}"></canvas>`;
+    return `<canvas aria-hidden="true" data-edition="${project.artwork}" class="sculpture ${context}"></canvas>`;
   }
 
   function card(project) {
@@ -63,10 +66,10 @@
       : atlasVisual();
     return `<article class="project-card reveal" data-reveal="rise" data-category="${escapeHtml(project.category)}">
       <a class="project-card-link" href="${projectUrl(project.slug)}" aria-label="View ${escapeHtml(project.title)} project">
-        <div class="project-image" data-accent="${escapeHtml(project.accent)}" data-edition-id="${project.number}">
+        <div class="project-image" data-accent="${escapeHtml(project.accent)}" data-edition-id="${project.artwork}">
           <div class="work-sample" id="sample-${project.number}">${visual}</div>
           ${sculpture(project,"cover-art")}
-          <span class="project-image-tag">${window.lunar.phase(+project.number - 1)}<span>${escapeHtml(project.format)}</span></span>
+          <span class="project-image-tag">${window.lunar.phase(project.phase)}<span>${escapeHtml(project.format)}</span></span>
           <span class="work-caption">${escapeHtml(project.caption)}</span>
           <span class="project-arrow" aria-hidden="true">↗</span>
         </div>
@@ -82,6 +85,7 @@
     if (!grid) return;
     const count = document.querySelector("#work-count");
     const buttons = [...document.querySelectorAll(".filter-button")];
+    grid.parentElement.querySelector(".filter-button[data-filter='All'] span").textContent = twoDigits(projects.length);
     let active = "All";
     grid.addEventListener("click",event=>{
       const button=event.target.closest(".peek");
@@ -98,7 +102,7 @@
     function update() {
       const shown = active === "All" ? projects : projects.filter(project => project.category === active);
       grid.innerHTML = shown.map(card).join("");
-      if (count) count.textContent = `SHOWING ${String(shown.length).padStart(2,"0")} / ${String(projects.length).padStart(2,"0")}`;
+      if (count) count.textContent = `SHOWING ${twoDigits(shown.length)} / ${twoDigits(projects.length)}`;
       buttons.forEach(button => {
         const selected = button.dataset.filter === active;
         button.classList.toggle("is-active", selected);
@@ -116,7 +120,7 @@
     const root = document.querySelector("#project-content");
     if (!root) return;
     const slug = new URLSearchParams(location.search).get("project");
-    const index = projects.findIndex(project => project.slug === slug);
+    const index = projects.findIndex(project => project.slug === slug || project.aliases?.includes(slug));
     if (index < 0) {
       document.title = "Project not found — Jiayue Zhang";
       root.innerHTML = `<div class="section-pad not-found"><p class="eyebrow">PROJECT NOT FOUND</p><h1>Lost in the work?</h1><a class="button button-dark" href="index.html#work">Browse projects <span>↗</span></a></div>`;
@@ -129,20 +133,38 @@
       ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt)}">`
       : atlasVisual();
     const links = [
+      project.policy ? `<a class="button button-dark" href="${escapeHtml(project.policy)}" target="_blank" rel="noopener noreferrer">Read board proposal (PDF) <span>↗</span></a>` : "",
+      project.video ? '<a class="button button-dark" href="#film">Watch the film <span>↓</span></a>' : "",
       project.link ? `<a class="button button-dark" href="${escapeHtml(project.link)}" target="_blank" rel="noopener noreferrer">Visit live project <span>↗</span></a>` : "",
       project.repo ? `<a class="button button-lime" href="${escapeHtml(project.repo)}" target="_blank" rel="noopener noreferrer">View repository <span>↗</span></a>` : ""
     ].filter(Boolean).join("");
     root.innerHTML = `
       <section class="detail-hero section-pad" data-accent="${escapeHtml(project.accent)}">
-        <button type="button" class="hero-piece" data-edition-id="${project.number}" aria-haspopup="dialog" aria-label="See full project preview">${sculpture(project,"title-art")}<div class="work-sample">${visual}</div><span class="work-caption">${escapeHtml(project.caption)}</span><span class="zoom-cue">Preview ↗</span></button>
+        <button type="button" class="hero-piece" data-edition-id="${project.artwork}" aria-haspopup="dialog" aria-label="See full project preview">${sculpture(project,"title-art")}<div class="work-sample">${visual}</div><span class="work-caption">${escapeHtml(project.caption)}</span><span class="zoom-cue">${project.video ? "View poster" : project.policy ? "View slides" : "Preview"} ↗</span></button>
         <a class="back-link" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
-        <div class="detail-label-row"><span>${window.lunar.phase(index)} ${escapeHtml(project.number)} / SELECTED WORK</span><span>${escapeHtml(project.category)} · ${escapeHtml(project.year)}</span></div>
+        <div class="detail-label-row"><span>${window.lunar.phase(project.phase)} ${escapeHtml(project.number)} / SELECTED WORK</span><span>${escapeHtml(project.category)} · ${escapeHtml(project.year)}</span></div>
         <h1>${escapeHtml(project.title.split(" ").slice(0,-1).join(" "))} <em>${escapeHtml(project.title.split(" ").slice(-1)[0])}</em></h1>
         <p class="detail-subtitle">${escapeHtml(project.subtitle)}</p>
       </section>
       <dialog id="artifact" aria-label="Full project preview"><button type="button" class="dismiss">Close ×</button><div class="detail-visual-frame" data-accent="${escapeHtml(project.accent)}">${visual}</div></dialog>
       <section class="detail-overview section-pad"><div class="reveal" data-reveal="rise"><p class="eyebrow">THE OVERVIEW</p><h2>${escapeHtml(project.question)}</h2><p>${escapeHtml(project.summary)}</p></div><aside class="detail-aside reveal" data-reveal="wipe" aria-label="Project facts"><div class="detail-aside-row"><span>FORMAT</span><strong>${escapeHtml(project.format)}</strong></div><div class="detail-aside-row"><span>YEAR</span><strong>${escapeHtml(project.year)}</strong></div><div class="detail-aside-row"><span>FOCUS</span><strong>${escapeHtml(project.category)}</strong></div>${links ? `<div class="detail-links">${links}</div>` : ""}</aside></section>
-      <section class="detail-story section-pad"><div class="detail-story-head reveal" data-reveal="rise"><p class="eyebrow">INSIDE THE PROJECT</p><h2>From question<br>to form<span style="color:var(--orange)">.</span></h2></div><div class="detail-story-grid"><div class="story-block reveal" data-reveal="tilt"><span class="story-no">01 / THE QUESTION</span><h3>What mattered</h3><p>${escapeHtml(project.question)}</p></div><div class="story-block reveal" data-reveal="tilt"><span class="story-no">02 / THE APPROACH</span><h3>What we did</h3><p>${escapeHtml(project.approach)}</p></div><div class="story-block reveal" data-reveal="tilt"><span class="story-no">03 / THE RESULT</span><h3>What took shape</h3><p>${escapeHtml(project.outcome)}</p></div></div><div class="detail-stat-band reveal" data-reveal="wipe">${project.details.map(detail => `<div>${escapeHtml(detail)}</div>`).join("")}</div>${project.video ? `<div class="detail-video"><p class="eyebrow">LOCAL VIDEO PREVIEW</p><video controls preload="none" poster="${escapeHtml(project.image)}"><source src="${escapeHtml(project.video)}" type="video/mp4">Your browser cannot play this video.</video></div>` : ""}</section>
+      <section class="detail-story section-pad">
+        <div class="detail-story-head reveal" data-reveal="rise"><p class="eyebrow">INSIDE THE PROJECT</p><h2>From question<br>to result<span style="color:var(--orange)">.</span></h2></div>
+        <div class="detail-story-grid">
+          ${project.story.map(([heading, text], i) => `
+            <div class="story-block reveal" data-reveal="tilt">
+              <span class="story-no">${twoDigits(i+1)} / ${["CONTEXT","METHOD","RESULT"][i]}</span>
+              <h3>${escapeHtml(heading)}</h3><p>${escapeHtml(text)}</p>
+            </div>`).join("")}
+        </div>
+        <div class="detail-stat-band reveal" data-reveal="wipe">${project.details.map(detail => `<div>${escapeHtml(detail)}</div>`).join("")}</div>
+        ${project.video ? `<div id="film" class="detail-video">
+          <p class="eyebrow">FORGE / PROJECT FILM</p>
+          <video controls playsinline preload="none" aria-label="FORGE prototype demonstration" poster="${escapeHtml(project.videoPoster)}">
+            <source src="${escapeHtml(project.video)}" type="video/mp4">Your browser cannot play this video.
+          </video>
+        </div>` : ""}
+      </section>
       <section class="detail-credit section-pad"><p class="eyebrow">CREDIT & CONTEXT</p><p>${escapeHtml(project.credit)}</p></section>
       <a class="detail-next section-pad" href="${projectUrl(next.slug)}"><span><span>NEXT PROJECT / ${escapeHtml(next.number)}</span><strong>${escapeHtml(next.title)}</strong></span>${sculpture(next,"next-art")}<span class="next-arrow" aria-hidden="true">→</span></a>`;
     const preview=root.querySelector('#artifact');
