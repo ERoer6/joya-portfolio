@@ -169,52 +169,124 @@
     }
     c.restore();
   }
-  let breath=0, pitchTime=-5;
+  let breath=0, pitchTime=-5, scorePhase=4, previousPhase=4, phaseStart=-5;
+  const aqua="#85c9d3", orange="#ef6531", night="#101e35";
+
+  // A continuous phase angle makes the terminator travel across the disc.
+  function currentPhase(){
+    return mix(previousPhase,scorePhase,paused()?1:ease(0,.38,clock-phaseStart));
+  }
+  function selectPhase(i){
+    previousPhase=currentPhase();
+    scorePhase=i+8*Math.round((previousPhase-i)/8);
+    phaseStart=clock;
+  }
+  function disc(c){
+    surface ||= lunarTexture();
+    c.save();
+    dot(c,20,13,252,orange);
+    c.beginPath();c.arc(0,0,252,0,tau);c.clip();
+    c.drawImage(surface,-252,-252,504,504);
+    c.fillStyle="#ffbc1270";c.fillRect(-252,-252,504,504);
+    // One semicircle and one elliptical arc form the unlit part.
+    const a=currentPhase()*tau/8, direction=sin(a)>=0?1:-1;
+    c.scale(direction,1);
+    c.beginPath();c.arc(0,0,252,Math.PI/2,1.5*Math.PI);
+    c.ellipse(0,0,252*Math.abs(cos(a)),252,0,-Math.PI/2,Math.PI/2,cos(a)<0);
+    c.fillStyle="#092b48ef";c.fill();
+    c.restore();
+    c.strokeStyle="#fff0bfaa";c.lineWidth=1.5;c.beginPath();c.arc(0,0,252,0,tau);c.stroke();
+  }
+
+  // Draw the instrument in its own coordinate system. Eight pads respond to the keyboard.
+  function silverFlute(c,energy){
+    c.save();
+    c.rotate(-.46+.018*sin(clock*.64));
+    const metal=c.createLinearGradient(0,-19,0,19);
+    ["#497991",paper,"#bce8eb","#547993","#152d49","#86c8da",paper].forEach((v,i)=>metal.addColorStop(i/6,v));
+    const band=(x,width,height,fill)=>{
+      c.fillStyle=fill;c.strokeStyle=night;c.lineWidth=2;
+      c.fillRect(x,-height/2,width,height);c.strokeRect(x,-height/2,width,height);
+    };
+    band(-448,896,37,metal);
+    line(c,-446,-11,445,-11,"#ffffff",2);
+    for(const x of [-448,-438,-348,-340,143,150,213,219,432,441])band(x,6,42,x===441?lime:metal);
+    for(const y of [-20,-15]){
+      line(c,-420,y,133,y,night,5);line(c,-421,y-1,133,y-1,paper,2);
+    }
+    for(const x of [-416,-347,-272,-165,-89,-17,54,131]){
+      dot(c,x,-18,6,night);dot(c,x,-19,4,paper);
+    }
+    for(const [i,x] of [-396,-367,-315,-276,-238,-195,-152,-107,-66,-26,20,63,104].entries()){
+      const selected=[2,3,4,6,7,8,10,11].indexOf(i);
+      const lit=activeKey>=0&&selected===activeKey;
+      const y=(i%3===1?-4:2)+ (lit?3:0), r=i>1?17:12;
+      line(c,x-8,-19,x,y,night,7);line(c,x-8,-19,x,y,paper,3);
+      if(lit)dot(c,x,y,r+11+12*energy,"#fef7c466");
+      dot(c,x,y,r+2,night);dot(c,x,y,r,metal);dot(c,x,y,r-3,night);
+      dot(c,x,y,r-5,lit?orange:paper);dot(c,x,y,r-8,lit?lime:"#aacacd");
+      dot(c,x-3,y-3,2.8,paper);
+      if(lit)spark(c,x,y,11,paper);
+    }
+    c.beginPath();c.ellipse(363,-4,37,21,0,0,tau);
+    c.fillStyle=metal;c.fill();c.stroke();
+    c.beginPath();c.ellipse(363,-6,17,9,0,0,tau);c.fillStyle=night;c.fill();
+    c.restore();
+  }
+
   function flute(){
     const el=$(".harmonics");
-    if(!el)return;
     const rect=el.getBoundingClientRect();
-    if(rect.bottom<0||rect.top>innerHeight)return;
-    const [c,w,h]=canvas(el);
-    const energy=paused()?0:breath;
-    const frequency=activeKey<0?1:pitches[activeKey]/520;
-    const travel=clamp((clock-pitchTime)*2);
-    const fig=$('.portrait img').getBoundingClientRect();
-    const keys=$('.keys').getBoundingClientRect();
-    const x=fig.left-rect.left, y=fig.top-rect.top, side=fig.width;
-    // The open end of the horizontal flute in joya-flute-front.png.
-    const startY=y+542/1254*side,startX=x+34/1254*side;
-    const endY=keys.top-rect.top+10,endX=keys.left-rect.left;
-    const small=w<=800;
-    // Keep the moving staff below the hands, even while a note is playing.
-    const baseline=y+side*(small ? 1.02 : 1.105);
-    const amplitude=side*(small ? .012 : .022);
-    for(let k=0;k<5;k++){
-      const phase=k-2;
-      const curve=u=>{
-        const a=1-u, bend=sin(Math.PI*u);
-        return [a*a*a*startX+3*a*a*u*(startX-side*.09)+3*a*u*u*(x+side*.35)+u*u*u*(small?keys.right-rect.left:endX+12),
-          startY*a*a*a+3*a*a*u*(startY+side*.38)+3*a*u*u*baseline+u*u*u*(small?endY-19:endY)
-          +bend*(phase*Math.min(side*.009,5)+amplitude*(sin(u*7+clock*.65+k*.23)+1.5*energy*sin(23*u*frequency-clock*8)))];
-      };
-      path(c,125,curve,'rgba(0,126,155,'+(.38+energy*.45)+')',1);
-      for(let i=0;i<12;i++){
-        const u=(i/12+clock*.042+k*.08)%1;
-        dot(c,...curve(u),1.2+(i%4===0?1:0),blue);
-      }
-      if(energy>.05)dot(c,...curve(travel),energy*6,"#ee653e");
+    if(!rect.width||rect.bottom<0||rect.top>innerHeight)return;
+    const [c,w,h]=canvas(el),still=paused(),energy=still?0:breath;
+    const entry=still?1:ease(0,rect.height*.76,innerHeight-rect.top);
+    const drift=still?0:clamp((pointer.x-rect.left)/rect.width)-.5;
+    c.save();c.translate(w/2,h/2);c.scale(w/1000,w/1000);
+    for(let i=0;i<125;i++){
+      const [u,v,z]=stars[i];
+      const x=950*(u-.5),y=625*(v-.5);
+      const near=still?0:clamp(1-Math.hypot(rect.left+w/2+x*w/1000-pointer.x,rect.top+h/2+y*w/1000-pointer.y)/105);
+      if(near>0)line(c,x,y,(pointer.x-rect.left-w/2)*1000/w,(pointer.y-rect.top-h/2)*1000/w,'rgba(133,201,211,'+near*.6+')',1.2);
+      dot(c,x,y,1+z*1.4,i%4?"#c0e8ea90":lime);
     }
-    // Follow the empty space above the flute, stopping short of the hair.
-    for(let k=0;k<2;k++){
-      const orbit=t=>[x+side*(.50+(.48+k*.016)*cos(t)),y+side*(.53+(.47+k*.016)*sin(t))];
-      c.setLineDash(k?[2,6]:[]);
-      path(c,80,u=>orbit(mix(3.35,4.85,u)),k?'#7d20278a':'#075e7899',1);
-      c.setLineDash([]);
-      if(k===0){
-        spark(c,...orbit(3.92+.09*sin(clock*.4)),side*(.038+.012*energy),'#cf5527');
-        spark(c,...orbit(4.48+.08*sin(clock*.4)),side*.022,'#075e78');
+    c.save();
+    c.scale(.75+.25*entry,.75+.25*entry);
+    for(let i=0;i<144;i++){
+      const a=i*tau/144+clock*.023;
+      const r=(i%6===0?302:290)+energy*18*(1+sin(i*.7));
+      line(c,282*cos(a),282*sin(a),r*cos(a),r*sin(a),i%6===0?lime:"#85c9d396",1.5);
+    }
+    // Five orbiting lines form the musical staff, behind and in front of the moon.
+    const orbit=(t,k)=>{
+      const r=456+k*7;
+      const y=(135+k*11)*sin(t)+energy*22*sin(8*t+clock*7+k*.35);
+      const x=r*cos(t);
+      return [x*.97-y*.22,y*.97+x*.22];
+    };
+    function staffHalf(front){
+      const offset=front?0:Math.PI;
+      for(let k=-2;k<=2;k++){
+        const track=u=>orbit(offset+u*Math.PI,k);
+        path(c,100,track,front?(k===0?paper:"#8ed4dcdb"):"#85c9d385",k===0?2.4:1.4);
+        for(let i=0;i<10;i++){
+          const u=(clock*.043+i/10+k*.131+1)%1;
+          dot(c,...track(u),i%4?2.1:4.2,i%4?paper:orange);
+        }
+        if(energy>0)dot(c,...track(clamp((clock-pitchTime)*2.1)),energy*12+2,paper);
       }
     }
+    staffHalf(false);
+    disc(c);
+    staffHalf(true);
+    c.restore();
+    spark(c,-333,-189,46+5*sin(clock*1.4),lime);
+    spark(c,-386,-137,12,aqua);
+    spark(c,322,202,30+energy*24,paper);
+    spark(c,383,248,13,orange);
+    c.rotate((entry-1)*.33);
+    c.translate(0,4*sin(clock*.85)+drift*7);
+    silverFlute(c,energy);
+    c.restore();
   }
   const trail=[];
   function cursor(c,dark){
@@ -560,8 +632,7 @@
         el.style.transform='translateY('+dir*v*12+'px)';
       } else if(keyboard||el.matches(".finale")){
         el.style.transform='translateY('+dir*v*18+'px)';
-      } else if(el.matches(".portrait")){
-        el.style.transform='translateY('+v*dir*14+'px)';
+
       } else if(el.dataset.reveal==="wipe" || el.matches(".detail-credit,.detail-next")){
         el.style.clipPath='inset(0 '+(dir>0?v*100:0)+'% 0 '+(dir<0?v*100:0)+'%)';
       } else el.style.transform='translateY('+dir*v*45+'px)';
@@ -581,7 +652,7 @@
         const center=p.left+p.width/2;
         for(let j=0;j<28;j++){
           const a=(clock*1.7+j/28)%1;
-          dot(c,center+sin(j*7+a*2)*a*38,p.top-a*66,1.7*(1-a),blue);
+          dot(c,center+sin(j*7+a*2)*a*38,p.top-a*66,1.7*(1-a),lime);
         }
       }
     }
@@ -590,7 +661,8 @@
       const amp=(detail?11:w<600?14:22)*(1+Math.max(0,1-(clock-flash)));
       staff(c,w,y,clock*.75,amp,detail?"#10254080":"#00a6c799",5);
     }
-    const dark=pointer.y<bar||Boolean($('.project-image:is([data-edition-id="01"],[data-edition-id="04"],[data-edition-id="05"],[data-edition-id="08"]):hover,.detail-next:hover,.print:hover'))||
+    const about=$("#about")?.getBoundingClientRect();
+    const dark=(about&&pointer.y>=about.top&&pointer.y<about.bottom)||pointer.y<bar||Boolean($('.project-image:is([data-edition-id="01"],[data-edition-id="04"],[data-edition-id="05"],[data-edition-id="08"]):hover,.detail-next:hover,.print:hover'))||
       Boolean($("#contact")&&pointer.y>$("#contact").getBoundingClientRect().top);
     cursor(c,dark);
     // Vertical rhythm in the margins. The score bends towards the pointer.
@@ -617,7 +689,7 @@
         const proximity=paused()?0:clamp(1-Math.hypot(x-pointer.x,i-pointer.y)/185);
         const beat=paused()?0:breath*Math.abs(sin(i*.053+clock*6))*Math.abs(cos(i*.019-t*2));
         const length=(.006+.012*(1+cos(i*.036+t))*Math.abs(sin(i*.009-t))+.017*proximity+.022*beat)*Math.min(w,1150);
-        const tint=i>contactY||i<bar;
+        const tint=i>contactY||i<bar||(about&&i>=about.top&&i<about.bottom);
         const color=tint?'247,197,103':'0,82,115';
         line(c,x,i,x-side*length,i,'rgba('+color+','+(.26+proximity*.36+beat*.28)+')',1.2);
         if(i%18===0)dot(c,x-side*(length+3),i,1+beat,tint?'#eef6ff87':'#2238ad73');
@@ -649,7 +721,7 @@
     const keys=$(".keys"), play=$("#play"), pitch=$("#pitch");
     keys.innerHTML=notes.map((note,i)=>'<button type="button" aria-label="'+phases[i]+', play '+note+'">'+phase(i)+note+'</button>').join("");
     const buttons=all(".keys button");
-    let audio, voice, timer;
+    let audio, voice, timer, sequencing=false;
     function stop(){
       clearTimeout(timer);
       if(voice){
@@ -659,16 +731,24 @@
         voice=null;
       }
       buttons.forEach(b=>b.classList.remove('on'));
-      activeKey=-1;
-      play.textContent="▷ Play melody";pitch.textContent="Synthesized flute · 8 notes";
+      activeKey=-1;sequencing=false;
+      play.classList.remove('playing');
+      play.textContent="Play melody";
+      refresh();
     }
     function sound(i,sequence){
       if(!window.AudioContext){pitch.textContent="Audio unavailable";return;}
       audio ||= new AudioContext();
       if(audio.state==='suspended')audio.resume();
       const t=audio.currentTime,d=i===7?.92:.53;
-      activeKey=i;pitchTime=clock;
-      buttons.forEach((b,n)=>b.classList.toggle("on",n===i));
+      activeKey=i;pitchTime=clock;selectPhase(i);
+      buttons.forEach((b,n)=>{
+        b.classList.toggle("on",n===i);
+        b.classList.toggle("selected",n===i);
+        if(n===i)b.setAttribute("aria-current","true");
+        else b.removeAttribute("aria-current");
+      });
+      pitch.parentElement.style.setProperty("--played",(i+1)/notes.length);
       pitch.textContent=phases[i]+' · '+notes[i];
       const out=audio.createGain();
       voice=out;
@@ -690,8 +770,16 @@
     }
     buttons.forEach((b,i)=>b.addEventListener("click",()=>{stop();sound(i,false);}));
     play.addEventListener("click",()=>{
-      const playing=activeKey>=0;stop();
-      if(!playing){play.textContent="Ⅱ Stop melody";sound(0,true);}
+      const playing=sequencing;stop();
+      if(!playing && window.AudioContext){
+        sequencing=true;
+        play.classList.add("playing");
+        play.textContent="Stop melody";
+        sound(0,true);
+      } else if(!window.AudioContext) pitch.textContent="Audio unavailable";
+    });
+    $("#about").addEventListener("keydown",e=>{
+      if(e.key==="Escape")stop();
     });
     window.addEventListener("pagehide",stop);
     document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
