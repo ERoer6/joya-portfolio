@@ -1,5 +1,27 @@
 # Portfolio development record
 
+## Reading the Git history
+
+I developed this site locally with Codex before setting up Git. On December 17, 2026, I asked Codex to recover the stages from my saved files. The first ten commits reconstruct earlier drafts. The eleventh imports the working site. The Git timestamps show when the files entered version control. The earliest surviving version already includes an illustrated homepage and project pages.
+
+Some backups contained only the files that changed. The commit descriptions list supporting files taken from nearby versions. Images, audio and video were matched by file path, so an earlier draft may show a later export of the same asset.
+
+| Commit | Saved version | What changed |
+| --- | --- | --- |
+| 97a5f13 | `before-air` | The first saved layout pairs an illustrated introduction with a filterable project index. |
+| c87a483 | `before-sun` | The portrait movement and flute illustration were revised. |
+| d81f759 | `before-saturn` | Three poses carry the gaze toward the moon against a gold background. |
+| 52b093f | `before-moon-score` | A burgundy header breaks up the yellow field. The About portrait changed again. |
+| 54912e0 | `before-moonlit` | Playable moon phases take the place of the second portrait. |
+| 2381e3a | `before-six-cases` | A complete track and a waveform let visitors listen and seek. |
+| 62b4a17 | `pre-eight` | Combining the FORGE materials and the Zillow materials reduced the index to six cases. |
+| 8cfe920 | `before-gallery` | A revised selection brings the total to eight distinct projects with interactive examples. |
+| 1b3ecbd | `pre-ev-final` | The galleries show the work itself, including the narrated FORGE film. |
+| 0b4efbb | `pre-soundtrack` | The final EV presentation and a retail price chart replace earlier materials. |
+| de6371f | Working site | The illustrated covers reveal previews on hover or focus. Music controls stay available across pages. |
+
+An offline browser check opened all 11 homepages and 86 project page instances across the versions. This check covered rendering and local asset requests. The working site also passed layout checks at widths of 320, 390, 840 and 1320 CSS pixels.
+
 ## December 14–16, 2026
 
 In a local Codex session, I directed the design of a portfolio with an English introduction, project index and individual case pages. I asked for an illustrated portrait based on my references, a custom Joya wordmark and a lunar theme. I reviewed multiple versions of the color palette, portrait movement, transitions and artwork. I chose to represent my interest in flute through sound and motion in the About section.
