@@ -118,8 +118,8 @@
   // that thread, opens in depth, and can unfold back into its source material.
   function sculpture(s,w,h,t,mx,my,hit,still,dt){
     const {id,c,paths,card,next,region}=s;
-    const dark=!card||id===1||id===8;
-    const color=card?ink[id]:'#94e4f5',highlight=card?accent[id]:'#f5c51b';
+    const dark=next||Boolean(card&&(id===1||id===8));
+    const color=card?ink[id]:!next?"#102540":'#94e4f5',highlight=card?accent[id]:!next?"#cd3428":'#f5c51b';
     const active=hit&&!still&&!next;
     const sample=s.sample;
     const expanded=card?.classList.contains('previewing');

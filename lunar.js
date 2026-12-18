@@ -58,14 +58,14 @@
   function lunarTexture(){
     const t=document.createElement("canvas");t.width=t.height=420;
     const g=t.getContext("2d");
-    g.fillStyle="#ffdc59";g.fillRect(0,0,420,420);
+    g.fillStyle="#fdf2cc";g.fillRect(0,0,420,420);
     for(let i=0;i<1300;i++){
       const x=random()*420,y=random()*420,r=2+random()**6*45;
       const sea=sin(x/34)+sin(y/47)+cos((x-y)/32);
-      dot(g,x,y,r,sea>.5?"#ad462419":"#e84a3c07");
+      dot(g,x,y,r,sea>.5?"#00678038":"#00a6c713");
       if(i%5===0)dot(g,x+r*.22,y,r*.82,"#fffdf030");
     }
-    for(let i=0;i<24000;i++)dot(g,random()*420,random()*420,random()*1.55,"#a346242b");
+    for(let i=0;i<24000;i++)dot(g,random()*420,random()*420,random()*1.55,"#004b6550");
     return t;
   }
   let phaseFrom=3,phaseAt=-10;
@@ -83,11 +83,11 @@
       const b=Math.sqrt(r*r-y*y),edge=b*cos(a);
       c.fillRect(sin(a)>=0?-b:-edge,y,b+edge,1.05);
     }
-    c.restore();c.strokeStyle="#fff3a7";c.lineWidth=1.5;c.stroke();
+    c.restore();c.strokeStyle="#101931";c.lineWidth=1.5;c.stroke();
   }
   const points=hero?window.joya.dots().map(([x,y])=>[x,y,random(),random()]):[];
   const portrait=$('.engraving'), marks=[];
-  let onPaper=false, touchAt=-10;
+  let touchAt=-10;
   function readInk(){
     const img=portrait;
     function sample(){
@@ -155,10 +155,10 @@
     };
     c.save();c.globalAlpha=(1-leave)*(mobile?.28:1);
     for(let k=0;k<5;k++){
-      path(c,80,u=>curve(u,k),k===2?'#fff7dcb3':'#55dfefa8',k===2?1.15:.74);
+      path(c,80,u=>curve(u,k),k===2?'#101931da':'#007795ab',k===2?1.15:.74);
       for(let j=0;j<5;j++){
         const u=(clock*.062+j*.2+k*.11)%1;
-        dot(c,...curve(u,k),k===2?1.85:1,k===2?lime:'#e1e8ff');
+        dot(c,...curve(u,k),k===2?1.85:1,k===2?'#e84a3c':blue);
       }
     }
     c.globalAlpha=1-leave;
@@ -182,7 +182,7 @@
     const fig=$('.portrait img').getBoundingClientRect();
     const keys=$('.keys').getBoundingClientRect();
     const x=fig.left-rect.left, y=fig.top-rect.top, side=fig.width;
-    const startY=y+.422*side,startX=x+.019*side;
+    const startY=y+.324*side,startX=x+.024*side; // recital print, tip at (30,406)
     const endY=keys.top-rect.top+10,endX=keys.left-rect.left;
     const small=w<=800;
     const offset=small?y+side*.90:Math.min(y+side*.97,endY+24);
@@ -242,7 +242,7 @@
   let scrollBeat;
   function overture(dt){
     const box=hero.getBoundingClientRect();
-    if(box.bottom<0){scrollBeat=1;onPaper=true;return;}
+    if(box.bottom<0){scrollBeat=1;return;}
     const [c,w,h]=canvas(sky);
     const target=paused()?0:clamp(scrollY/Math.max(1,$("#overture").offsetHeight-h));
     // Dampen wheel steps without taking over native scrolling or navigation.
@@ -250,15 +250,14 @@
     scrollBeat+=(target-scrollBeat)*(1-Math.exp(-dt/.135));
     if(Math.abs(target-scrollBeat)<.00008)scrollBeat=target;
     const p=scrollBeat;
-    onPaper=p>.445;
     const leave=ease(.279,.41,p), zoom=ease(.28,.458,p);
-    const hand=ease(.004,.28,p),turn=sin(hand*Math.PI);
+    const hand=ease(.003,.264,p),turn=sin(hand*Math.PI);
     const narrow=w<=800;
     if(leave<1){
       const tip=window.drawGesture(hand,clock,paused());
       // Both anchors use the same 430-unit space as the engraving.
-      const radius=48-9*hand;
-      const X=tip.x-5*turn,Y=tip.y-radius-1-6*turn;
+      const radius=44-6*hand;
+      const X=tip.x-5*turn,Y=tip.y-radius-2-6*turn;
       moon.style.transform='translate('+((X-67.37)*.9/.86)+'%, '+((Y-11)*.9/.86)+'%) scale('+radius/47.78+')';
     }
     copy.style.transform='translate3d('+(narrow?0:leave*23)+'%, '+(-leave*64)+'px,0)';
@@ -298,17 +297,17 @@
         const X=u*w+sin(clock*.38+q*20)*7,Y=v*h+cos(clock*.4+z*30)*8;
         const dx=X-pointer.x,dy=Y-pointer.y+box.top,d=Math.hypot(dx,dy);
         if(d<126&&!paused()&&z>.45){
-          line(c,X,Y,pointer.x,pointer.y-box.top,'rgba(255,255,255,'+(.57*(1-d/126))+')');
-          dot(c,X,Y,1.5,lime);
+          line(c,X,Y,pointer.x,pointer.y-box.top,'rgba(0,97,124,'+(.57*(1-d/126))+')');
+          dot(c,X,Y,1.5,blue);
         }
         if(u<.46&&v>.15&&v<.87)continue;
-        if(z>.989)spark(c,X,Y,6+sin(clock+u*10)*3,lime);
-        else dot(c,X,Y,.35+z*.98,'rgba(244,247,255,'+(.43+.35*cos(clock+q*15))+')');
+        if(z>.989)spark(c,X,Y,6+sin(clock+u*10)*3,"#e84a3c");
+        else dot(c,X,Y,.35+z*.98,'rgba(22,55,84,'+(.43+.35*cos(clock+q*15))+')');
       }
       c.save();c.translate(x,y);c.rotate(-.34+sin(clock*.5)*.07);
       for(let i=0;i<3;i++){
         const orbit=a=>[r*(1.76+.14*i)*cos(a),r*(.38+.045*i)*sin(a)];
-        path(c,130,t=>orbit(-.95+t*5.04),i===0?"#fffddfde":"#eff1ff60",.86);
+        path(c,130,t=>orbit(-.95+t*5.04),i===0?"#10324c":"#007991bd",.86);
         const a=-.95+((clock*.7+i*1.8)%5.04);
         dot(c,...orbit(a),3-i*.45,i===1?"#e84a3c":lime);
       }
@@ -317,7 +316,7 @@
         const b=clock-pulse;
         for(let i=0;i<85;i++){
           const a=i*2.4,s=r*(1+b*(.8+stars[i][0]));
-          line(c,x+s*cos(a),y+s*sin(a),x+(s+14)*cos(a),y+(s+14)*sin(a),'rgba(230,255,130,'+(1-b)+')');
+          line(c,x+s*cos(a),y+s*sin(a),x+(s+14)*cos(a),y+(s+14)*sin(a),'rgba(232,74,60,'+(1-b)+')');
         }
       }
       c.globalAlpha=1;
@@ -329,7 +328,7 @@
       for(const [a,b,z] of stars){
         const d=(b+zoom*.75)%1* Math.hypot(w,h)*.65;
         const dx=cos(a*tau),dy=sin(a*tau);
-        line(c,x+d*dx,y+d*dy,x+(d+flight*z*110)*dx,y+(d+flight*z*110)*dy,'rgba(243,245,255,'+(.64*flight)+')',.5+z);
+        line(c,x+d*dx,y+d*dy,x+(d+flight*z*110)*dx,y+(d+flight*z*110)*dy,'rgba(0,97,124,'+(.64*flight)+')',.5+z);
       }
     }
     if(aperture>0){
@@ -572,10 +571,9 @@
     if(top<h+100 && top> -100){
       const y=detail?detail.getBoundingClientRect().bottom-29:top+49;
       const amp=(detail?11:w<600?14:22)*(1+Math.max(0,1-(clock-flash)));
-      staff(c,w,y,clock*.75,amp,detail?"#d8e0ff80":"#00a6c799",5);
+      staff(c,w,y,clock*.75,amp,detail?"#10254080":"#00a6c799",5);
     }
-    const dark=Boolean($('.project-image:is([data-edition-id="01"],[data-edition-id="04"],[data-edition-id="07"],[data-edition-id="08"]):hover,.detail-next:hover'))||
-      (work&&!onPaper&&pointer.y<top)||Boolean(detail && pointer.y<detail.getBoundingClientRect().bottom)||
+    const dark=Boolean($('.project-image:is([data-edition-id="01"],[data-edition-id="04"],[data-edition-id="05"],[data-edition-id="08"]):hover,.detail-next:hover,.print:hover'))||
       Boolean($("#contact")&&pointer.y>$("#contact").getBoundingClientRect().top);
     cursor(c,dark);
     // Vertical rhythm in the margins. The score bends towards the pointer.
@@ -596,15 +594,14 @@
       }
     }
     const contactY=$("#contact")?.getBoundingClientRect().top??Infinity;
-    const detailEnd=detail?.getBoundingClientRect().bottom??0;
     for(const side of [-1,1]){
       for(let i=0;i<h;i+=6){
         const x=side<0?0:w;
         const proximity=paused()?0:clamp(1-Math.hypot(x-pointer.x,i-pointer.y)/185);
         const beat=paused()?0:breath*Math.abs(sin(i*.053+clock*6))*Math.abs(cos(i*.019-t*2));
         const length=(.006+.012*(1+cos(i*.036+t))*Math.abs(sin(i*.009-t))+.017*proximity+.022*beat)*Math.min(w,1150);
-        const tint=(work&&!onPaper&&top>i)||i<detailEnd||i>contactY;
-        const color=tint?'94,211,234':'0,142,175';
+        const tint=i>contactY;
+        const color=tint?'94,211,234':'0,82,115';
         line(c,x,i,x-side*length,i,'rgba('+color+','+(.26+proximity*.36+beat*.28)+')',1.2);
         if(i%18===0)dot(c,x-side*(length+3),i,1+beat,tint?'#eef6ff87':'#2238ad73');
       }

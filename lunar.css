@@ -309,3 +309,55 @@ html.viewing{overflow:hidden}
 .project-card .peek:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
 .peek[aria-pressed=true]{border:1px solid var(--ink)}
 .about-copy .eyebrow{color:var(--blue)}
+
+/* Solar poster – yellow stock, vermilion headline and a blue offset print. */
+.site-header,.hero,.detail-hero,.approach-section{background:var(--lime);color:var(--ink)}
+.site-header{border-bottom:1px solid #10193160}
+.site-header::after{background:var(--orange)}
+#motion,#motion::before,.site-nav a span,.hero-deck,.hero .text-link span,.detail-label-row,.back-link,.detail-subtitle{color:var(--ink)}
+.site-nav a:not(.nav-contact)::after{background:var(--orange)}
+.site-nav .nav-contact,.hero .text-link,.menu-toggle,.back-link,.detail-label-row span+span{border-color:var(--ink)}
+.menu-toggle span{background:var(--ink)}
+.site-nav .nav-contact:is(:hover,.current),.hero-actions .button{background:var(--ink);color:var(--paper)}
+.site-nav .nav-contact:is(:hover,.current) span{color:var(--lime)}
+.site-nav a:is(:hover,.current):not(.nav-contact),#motion:hover,.hero .text-link:hover{color:#7f2016}
+:is(.site-header,.hero,.detail-hero) :focus-visible{outline-color:var(--ink)}
+.hero h1 em,.detail-hero[data-accent] h1 em,.approach-section h2 em{color:#cc3529}
+.hero-stop,.approach-card:nth-child(3){background:var(--lagoon)}
+.hero h1 em{font-weight:500}
+.hero-actions .button{box-shadow:5px 5px 0 var(--orange)}
+.hero .hero-actions .button:hover{box-shadow:7px 7px 0 var(--lagoon)}
+.cover{mix-blend-mode:normal}
+.print,.halo{width:90%;top:7%;bottom:auto;left:6%;aspect-ratio:1;border-radius:50%;mask:none}
+.print{background:var(--ink);overflow:hidden}
+.print img,.print .gesture{mix-blend-mode:screen}
+.print::after{background:linear-gradient(155deg,#fffdf6 44%,#9de4f8 84%,#00a6c7)}
+.halo{display:block;transform:translate(2.6%,-2.6%);background:var(--lagoon);border:none;box-shadow:-2.2vw 2.2vw 0 var(--orange)}
+.halo::before,.halo::after{border-color:#10193199}
+.halo::before{inset:-4%}
+.halo::after{inset:-7%}
+#moon{left:10.1%;top:0%;background:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+#moon span{background:var(--ink);color:var(--paper);padding:6px 9px}
+.hero-piece{--type:var(--ink)}
+.hero-piece .zoom-cue:hover,.hero-piece:hover .zoom-cue{background:var(--ink);color:var(--lime)}
+.about-section{background:var(--paper);border-block:2px solid var(--ink)}
+.about-copy em{color:#942039}
+.portrait img{mask:none}
+.approach-card:nth-child(2){background:var(--orange)}
+.approach-card:nth-child(2) :is(p,h3,.approach-no){color:#120e19}
+@media(max-width:800px){
+ .site-nav{background:var(--lime);border-top:1px solid var(--ink)}
+ .site-nav a{border-color:#10193155}
+ .cover{margin-top:14px;translate:-1% 0;mask:none;max-height:92vw}
+ .portrait{width:min(100%,500px,60svh)}
+}
+@media(min-width:801px){
+ .cover{height:min(97%,55vw);bottom:max(1%,calc((100% - 55vw)*.43))}
+}
+.about-copy h2 em{color:#8c1f39}
+.work-section{background:var(--lime);--muted:#22243a;--line:#10193166}
+.work-section .project-image{outline:1px solid var(--ink)}
+.work-section .project-image:is([data-edition-id="02"],[data-edition-id="07"]){--cover-bg:var(--paper)}
+.work-section .project-card-link:is(:hover,:focus-visible) h3,.work-section .section-intro h2 em{color:#9f261e}
+.work-section .filter-button.is-active{border-bottom-color:var(--ink)}
+.work-section .project-card .peek:focus-visible{outline-color:var(--ink);background:var(--paper);color:var(--ink)}
