@@ -377,7 +377,7 @@
       c.globalAlpha=1-leave;
       const size=bounds.width, top=bounds.top-box.top;
       const shine=1+.09*sin(clock*1.5);
-      spark(c,bounds.left+size*.86,top+.105*size,.044*size*shine,paper);
+      spark(c,bounds.left+size*.86,top+.105*size,.044*size*shine,lime);
       spark(c,bounds.left+size*.925,top+.078*size,.013*size,'#7d2027');
       spark(c,bounds.left+size*.058,top+.84*size,.026*size*shine,'#7d2027');
       c.restore();
@@ -523,7 +523,7 @@
     c.globalAlpha=join*(1-ease(.01,.28,release));
     c.fillText("J I A Y U E    Z H A N G",w/2,base+size*.34+34);
     c.globalAlpha=ease(.55,1,release);
-    c.fillText("08 PHASES    /    08 PROJECTS",w*.5,h*.84);
+    c.fillText(String(window.PORTFOLIO_PROJECTS.length).padStart(2,"0")+" SELECTED PROJECTS",w*.5,h*.84);
     c.globalAlpha=1;
   }
 

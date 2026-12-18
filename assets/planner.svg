@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 466" fill="#101e35" font-family="Arial,sans-serif">
+<rect width="760" height="466" fill="#fff8e9"/><path fill="#101e35" d="M0 0h760v74H0z"/>
+<text x="36" y="48" font-weight="bold" font-size="28" fill="#fff8e9">Smart Course Planner</text><text x="716" y="46" font-size="17" fill="#f6bb34" text-anchor="end">SAMPLE WEEK</text>
+<g font-size="18" text-anchor="middle"><text x="265" y="118">TUESDAY</text><text x="572" y="118">THURSDAY</text></g>
+<path d="M105 138h618M105 210h618M105 282h618M105 354h618M415 92v262" stroke="#101e35" opacity=".22"/>
+<g font-size="17"><text x="32" y="147">9 AM</text><text x="32" y="219">10 AM</text><text x="32" y="291">11 AM</text><text x="32" y="359">Noon</text></g>
+<path d="M115 138h132v108H115z" fill="#095c74"/><path d="M254 210h152v72H254z" fill="#7d2027"/><path d="M432 210h274v72H432z" fill="#f6bb34"/>
+<g font-size="18" font-weight="bold" fill="#fff8e9"><text x="130" y="170">Coding lab</text><text x="268" y="244">Stats A</text><text x="450" y="244" fill="#101e35">Stats B</text></g>
+<path d="M115 210h291v36H115z" fill="#e45c29" fill-opacity=".22" stroke="#e45c29" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="47" cy="411" r="9" fill="#7d2027"/><text x="71" y="420" font-size="24" font-weight="bold">30 min overlap</text><text x="432" y="420" fill="#095c74" font-size="24" font-weight="bold">Section B fits</text></svg>

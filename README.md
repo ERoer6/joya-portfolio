@@ -1,25 +1,28 @@
-# Jiayue Zhang — portfolio draft
+# Jiayue Zhang | Selected Work
 
-This is a **local framework only**. It has not been pushed to GitHub or submitted on Canvas.
+A portfolio of eight projects in business analytics, computer science and visual storytelling. Each case includes an interactive example, personal contribution, method, result or limitation, and credits. Visitors can browse by category, open a preview or go directly to the next project.
 
-## Preview
+## Run locally
 
-From this directory, run `python3 -m http.server 8788`, then open `http://localhost:8788/`.
+From this directory, run `python3 -m http.server 8788 --bind 127.0.0.1`. Open `http://127.0.0.1:8788/index.html`. The site uses plain HTML, CSS and JavaScript. The examples run in the browser without a login or API key. The page uses system fonts when Google Fonts is unavailable.
 
-The homepage has About, six case studies, category filters, approach, and contact. Each work item opens a separate detail page. The pages have desktop and phone layouts, keyboard-operable controls, and reduced-motion support.
+## Project guide
 
-## Before publication
+| Case | What to try | Basis |
+| --- | --- | --- |
+| Smart Course Planner | Switch statistics sections to resolve an overlap. | English adaptation of the undergraduate thesis, chapter 4, with fictional course records. |
+| Campus Homes | Compare two towns and their price sample sizes. | Part 2 city records, with prices from $10,000 to $5 million inclusive. |
+| FORGE | Compare a mass calculation with an endurance question. | Team poster, film and document extraction tests. |
+| California EV Charging | Sort the five shortlisted counties three ways. | DataBridge final presentation and the M7 C5 checks. |
+| Retail Pricing Analytics | Check how a repeated total affects reported sales. | AWG synthetic analysis table. Example dollar amounts are invented. |
+| Life English | Practice a request and reveal a reusable phrase. | English adaptation of three prototype templates. No data leaves the page. |
+| Zillow Virtual Staging | Compare indexed views, saves and shares. | Group 20 evidence review and proposed board policy. |
+| The Inventory Decision | Compare stock with time to delivery. | Individual research paper and its hypothetical shirt scenarios. |
 
-- Confirm the public contact email or LinkedIn URL and replace the temporary contact copy.
-- Review all six project descriptions, especially team contributions. Add teammate names and the user's exact role where needed.
-- Obtain permission before publicly showing the FORGE / APN poster, film, or other client-specific material. The included copies are for local review only.
-- Review the BADM 554 Study Atlas for course content rights before adding a public demo. Its current cover is an editorial illustration, not a screenshot.
-- Check permission for the Zillow board proposal PDF before publishing. The slide preview and proposal share one case.
-- Proofread the ESL paper excerpt and decide which pages or summary can be published.
-- Replace the draft strip, then add a public repository and live site. Check all links, phone layouts, and project credits again before submitting Canvas.
+## Maintenance
 
-Source files in the parent workspace were copied into `assets/` only for this draft. The originals were not modified.
-
-## Editing the index
-
-Edit `projects.js` to change the order or story. Display numbers are automatic. Keep the artwork ID with the project to preserve its animation. The Zillow research and FORGE poster pages also accept the former `zillow-policy` and `forge-film` links. The alternate Zillow slide layout remains in `assets/zillow-policy.jpg`.
+- Edit the project order, credit lines and case text in `projects.js`. Keep each slug and artwork ID stable.
+- Interactive examples live in `exhibits.js`. The Campus Homes example reads aggregate figures in `towns.js`.
+- `portfolio.js` renders the index and detail template. `gesture.js`, `editions.js` and `lunar.js` control the portrait, wireframes, audio controls and motion.
+- Use Tab, Enter and Escape to check the menus and previews. Pause motion in the header or use the system reduced-motion preference.
+- Team materials require clearance before public distribution. Never add student records, raw client data, personal correspondence or the complete thesis to this directory.

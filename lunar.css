@@ -306,7 +306,12 @@ html.viewing{overflow:hidden}
 .site-nav .nav-contact span{color:inherit}
 .menu-toggle{border-color:var(--paper)}
 .menu-toggle span{background:var(--paper)}
-.hero,.detail-hero{background:var(--lagoon);color:var(--ink)}
+/* Warm paper links the cover, wordmark transition and project index. */
+.hero,.detail-hero{background:#fff1d4;color:var(--ink)}
+.hero h1,.detail-hero h1{color:var(--ocean)}
+.hero .hero-stop{background:var(--orange)}
+.detail-video{scroll-margin-top:calc(var(--bar) + 24px)}
+.detail-video video{display:block;margin-top:18px}
 .hero h1 em,.detail-hero[data-accent] h1 em,.hero .text-link:hover,.hero .text-link span,.section-intro h2 em{color:var(--wine)}
 .hero .text-link,.back-link,.detail-label-row span+span{border-color:var(--ink)}
 .hero-deck,.detail-label-row,.back-link,.detail-subtitle,.hero-piece{color:var(--ink)}

@@ -136,7 +136,7 @@ h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-s
 ::view-transition-old(curtain){display:none}
 ::view-transition-new(curtain){
   mix-blend-mode:normal;
-  background:repeating-linear-gradient(90deg,#2737cd 0 3px,#bdc7ff 3px 4px,#1622a1 4px 10px);
+  background:repeating-linear-gradient(90deg,#095c74 0 3px,#f6bb34 3px 4px,#7d2027 4px 10px);
 
   animation:shutters .58s ease-in-out both;
 }

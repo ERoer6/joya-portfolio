@@ -8,8 +8,6 @@
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[char]);
   const projectUrl = slug => `work.html?project=${encodeURIComponent(slug)}`;
-  const atlasVisual = () => `<div class="atlas-visual" aria-label="Editorial illustration of the Study Atlas interface"><div class="atlas-window"><div class="atlas-window-top">✳ STUDY ATLAS <span style="float:right">BADM 554</span></div><h4>Learn.<br>Practice.<br>Connect.</h4><span class="atlas-chip">MODULES</span><span class="atlas-chip">PRACTICE</span><div class="atlas-lines"><i></i><i></i><i></i></div></div></div>`;
-
   function setupMotion() {
     const button = document.querySelector("#motion");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -61,9 +59,7 @@
   }
 
   function card(project) {
-    const visual = project.image
-      ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt)}" loading="lazy">`
-      : atlasVisual();
+    const visual = `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt)}" loading="lazy">`;
     return `<article class="project-card reveal" data-reveal="rise" data-category="${escapeHtml(project.category)}">
       <a class="project-card-link" href="${projectUrl(project.slug)}" aria-label="View ${escapeHtml(project.title)} project">
         <div class="project-image" data-accent="${escapeHtml(project.accent)}" data-edition-id="${project.artwork}">
@@ -121,6 +117,7 @@
     if (!root) return;
     const slug = new URLSearchParams(location.search).get("project");
     const index = projects.findIndex(project => project.slug === slug || project.aliases?.includes(slug));
+    if (!slug) { location.replace("index.html#work"); return; }
     if (index < 0) {
       document.title = "Project not found — Jiayue Zhang";
       root.innerHTML = `<div class="section-pad not-found"><p class="eyebrow">PROJECT NOT FOUND</p><h1>Lost in the work?</h1><a class="button button-dark" href="index.html#work">Browse projects <span>↗</span></a></div>`;
@@ -129,9 +126,7 @@
     const project = projects[index];
     const next = projects[(index + 1) % projects.length];
     document.title = `${project.title} — Jiayue Zhang`;
-    const visual = project.image
-      ? `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt)}">`
-      : atlasVisual();
+    const visual = `<img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.imageAlt)}">`;
     const links = [
       project.policy ? `<a class="button button-dark" href="${escapeHtml(project.policy)}" target="_blank" rel="noopener noreferrer">Read board proposal (PDF) <span>↗</span></a>` : "",
       project.video ? '<a class="button button-dark" href="#film">Watch the film <span>↓</span></a>' : "",
@@ -140,37 +135,46 @@
     ].filter(Boolean).join("");
     root.innerHTML = `
       <section class="detail-hero section-pad" data-accent="${escapeHtml(project.accent)}">
-        <button type="button" class="hero-piece" data-edition-id="${project.artwork}" aria-haspopup="dialog" aria-label="See full project preview">${sculpture(project,"title-art")}<div class="work-sample">${visual}</div><span class="work-caption">${escapeHtml(project.caption)}</span><span class="zoom-cue">${project.video ? "View poster" : project.policy ? "View slides" : "Preview"} ↗</span></button>
+        <button type="button" class="hero-piece" data-edition-id="${project.artwork}" aria-haspopup="dialog" aria-label="See full project preview">${sculpture(project,"title-art")}<div class="work-sample">${visual}</div><span class="work-caption">${escapeHtml(project.caption)}</span><span class="zoom-cue">${project.video ? "View poster" : project.policy || project.slug==="an1-presentation" ? "View slides" : project.slug==="inventory-research" ? "Read first page" : "Preview"} ↗</span></button>
         <a class="back-link" href="index.html#work"><span aria-hidden="true">←</span> All work</a>
         <div class="detail-label-row"><span>${window.lunar.phase(project.phase)} ${escapeHtml(project.number)} / SELECTED WORK</span><span>${escapeHtml(project.category)} · ${escapeHtml(project.year)}</span></div>
         <h1>${escapeHtml(project.title.split(" ").slice(0,-1).join(" "))} <em>${escapeHtml(project.title.split(" ").slice(-1)[0])}</em></h1>
-        <p class="detail-subtitle">${escapeHtml(project.subtitle)}</p>
+        <p class="detail-subtitle">${escapeHtml(project.subtitle)}</p><a class="case-jump" href="#example">${escapeHtml(project.exhibit[0])} <span>↓</span></a>
       </section>
-      <dialog id="artifact" aria-label="Full project preview"><button type="button" class="dismiss">Close ×</button><div class="detail-visual-frame" data-accent="${escapeHtml(project.accent)}">${visual}</div></dialog>
-      <section class="detail-overview section-pad"><div class="reveal" data-reveal="rise"><p class="eyebrow">THE OVERVIEW</p><h2>${escapeHtml(project.question)}</h2><p>${escapeHtml(project.summary)}</p></div><aside class="detail-aside reveal" data-reveal="wipe" aria-label="Project facts"><div class="detail-aside-row"><span>FORMAT</span><strong>${escapeHtml(project.format)}</strong></div><div class="detail-aside-row"><span>YEAR</span><strong>${escapeHtml(project.year)}</strong></div><div class="detail-aside-row"><span>FOCUS</span><strong>${escapeHtml(project.category)}</strong></div>${links ? `<div class="detail-links">${links}</div>` : ""}</aside></section>
+      <dialog id="artifact" aria-label="Full project preview"><div class="artifact-tools"><a href="${escapeHtml(project.image)}" target="_blank" rel="noopener noreferrer">Open full image ↗</a><button type="button" class="dismiss">Close ×</button></div><div class="detail-visual-frame" data-accent="${escapeHtml(project.accent)}">${visual}</div></dialog>
+      <section class="detail-overview section-pad"><div class="reveal" data-reveal="rise"><p class="eyebrow">THE OVERVIEW</p><h2>${escapeHtml(project.question)}</h2><p>${escapeHtml(project.summary)}</p><h3>My contribution</h3><p>${escapeHtml(project.role)}</p></div><aside class="detail-aside reveal" data-reveal="wipe" aria-label="Project facts"><div class="detail-aside-row"><span>FORMAT</span><strong>${escapeHtml(project.format)}</strong></div><div class="detail-aside-row"><span>YEAR</span><strong>${escapeHtml(project.year)}</strong></div><div class="detail-aside-row"><span>TOOLS &amp; SOURCES</span><strong>${escapeHtml(project.tools)}</strong></div>${links ? `<div class="detail-links">${links}</div>` : ""}</aside></section>
+      <section class="example section-pad" id="example" aria-labelledby="example-title">
+        <div class="example-intro"><p class="eyebrow">WORK SAMPLE / ${project.number}</p><h2 id="example-title">${escapeHtml(project.exhibit[0])}</h2><p>${escapeHtml(project.exhibit[1])}</p></div>
+        <div class="lab"></div>
+        <p class="source-note">${escapeHtml(project.exhibit[2])}</p>
+      </section>
       <section class="detail-story section-pad">
-        <div class="detail-story-head reveal" data-reveal="rise"><p class="eyebrow">INSIDE THE PROJECT</p><h2>From question<br>to result<span style="color:var(--orange)">.</span></h2></div>
+        <div class="detail-story-head reveal" data-reveal="rise"><p class="eyebrow">INSIDE THE PROJECT</p><h2>How it<br>came together<span style="color:var(--orange)">.</span></h2></div>
         <div class="detail-story-grid">
           ${project.story.map(([heading, text], i) => `
             <div class="story-block reveal" data-reveal="tilt">
-              <span class="story-no">${twoDigits(i+1)} / ${["CONTEXT","METHOD","RESULT"][i]}</span>
+              <span class="story-no">${twoDigits(i+1)} / ${["CONTEXT","METHOD","TAKEAWAY"][i]}</span>
               <h3>${escapeHtml(heading)}</h3><p>${escapeHtml(text)}</p>
             </div>`).join("")}
         </div>
         <div class="detail-stat-band reveal" data-reveal="wipe">${project.details.map(detail => `<div>${escapeHtml(detail)}</div>`).join("")}</div>
+        <details class="case-note"><summary>${escapeHtml(project.note[0])}</summary><p>${escapeHtml(project.note[1])}</p></details>
         ${project.video ? `<div id="film" class="detail-video">
           <p class="eyebrow">FORGE / PROJECT FILM</p>
           <video controls playsinline preload="none" aria-label="FORGE prototype demonstration" poster="${escapeHtml(project.videoPoster)}">
             <source src="${escapeHtml(project.video)}" type="video/mp4">Your browser cannot play this video.
           </video>
+          <details class="case-note"><summary>Read the film summary</summary><p>FORGE looks up the original camera specifications and shows where the masses came from. A calculator subtracts 0.85 kg from 1.30 kg. The second question asks how the extra 450 grams affect endurance. The team has a baseline test for the first configuration only. The film closes by explaining what evidence is missing before a flight-time change can be calculated.</p></details>
         </div>` : ""}
       </section>
       <section class="detail-credit section-pad"><p class="eyebrow">CREDIT & CONTEXT</p><p>${escapeHtml(project.credit)}</p></section>
       <a class="detail-next section-pad" href="${projectUrl(next.slug)}"><span><span>NEXT PROJECT / ${escapeHtml(next.number)}</span><strong>${escapeHtml(next.title)}</strong></span>${sculpture(next,"next-art")}<span class="next-arrow" aria-hidden="true">→</span></a>`;
+    window.mountExhibit(project.slug, root.querySelector('.lab'));
     const preview=root.querySelector('#artifact');
     const opener=root.querySelector('.hero-piece');
     opener.addEventListener('click',()=>{
       preview.showModal();
+      preview.querySelector(".dismiss").focus();
       document.documentElement.classList.add('viewing');
       window.lunar.refresh();
     });

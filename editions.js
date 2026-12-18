@@ -78,8 +78,8 @@
   const scales=[0,.239,.243,.249,.295,.26,.27,.257,.241];
   const pitch=[0,.39,.48,.32,-.31,.4,.48,.43,.18];
   const angle=[0,.61,.52,-.73,.21,-.39,.48,-.68,.64];
-  const ink=['','#83e8f4','#17233a','#112944','#fff9e9','#fff9e9','#102338','#102338','#7adcef'];
-  const accent=['','#f5c51b','#a82626','#ffea87','#131c38','#101931','#fff7ca','#b22c22','#f5c51b'];
+  const ink=['','#bdeef0','#101e35','#102540','#fbe6b9','#fbe6b9','#102540','#101e35','#bdeef0'];
+  const accent=['','#f6bb34','#7d2027','#7d2027','#85c9d3','#85c9d3','#7d2027','#7d2027','#f6bb34'];
   let panels=[];
   const canHover=matchMedia('(hover:hover)');
   // Scrolling a drawing under a stationary mouse should leave it intact.
@@ -118,8 +118,8 @@
   // that thread, opens in depth, and can unfold back into its source material.
   function sculpture(s,w,h,t,mx,my,hit,still,dt){
     const {id,c,paths,card,next,region}=s;
-    const dark=next||Boolean(card&&(id===1||id===8));
-    const color=card?ink[id]:!next?"#102540":'#94e4f5',highlight=card?accent[id]:!next?"#cd3428":'#f5c51b';
+    const dark=next||Boolean(card&&([1,4,5,8].includes(id)));
+    const color=card?ink[id]:!next?"#102540":'#94e4f5',highlight=card?accent[id]:!next?"#7d2027":'#f6bb34';
     const active=hit&&!still&&!next;
     const sample=s.sample;
     const expanded=card?.classList.contains('previewing');

@@ -1,0 +1,13 @@
+# Portfolio development record
+
+## December 14–16, 2026
+
+In a local Codex session, I directed the design of a portfolio with an English introduction, project index and individual case pages. I asked for an illustrated portrait based on my references, a custom Joya wordmark and a lunar theme. I reviewed multiple versions of the color palette, portrait movement, transitions and artwork. I chose to represent my interest in flute through sound and motion in the About section.
+
+## December 17, 2026
+
+I asked Codex to check the Canvas requirements and identify overlapping projects. We combined the two FORGE deliverables and the two Zillow deliverables, then reviewed prior coursework, personal app files and my undergraduate thesis. The revised selection includes eight cases.
+
+I used Codex locally for English drafting, implementation, visual previews and testing. The site distinguishes interactive adaptations from the original applications, labels illustrative values, and credits team contributions. The agent cross-checked the Campus Homes medians and sample sizes against the final course project and checked matching rows in the synthetic retail export.
+
+Browser checks covered the project filters, preview dialogs, interactive examples, navigation, media playback and reduced-motion behavior. Test widths included 320, 375, 390, 820, 1366 and 1440 CSS pixels. These checks used desktop browser emulation.
