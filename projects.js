@@ -5,7 +5,15 @@ window.PORTFOLIO_PROJECTS = [
     title: "Smart Course Planner", year: "2026", category: "Data & systems",
     type: "Undergraduate capstone", format: "Full-stack application",
     caption: "Degree planning & timetable checks",
-    image: "assets/planner.svg", imageAlt: "A timetable showing two overlapping classes and an open alternative",
+    collection: "Thesis screenshots", start: 0,
+    pages: [
+      ["assets/originals/planner-33.png", "Course simulation", "Students can try a course in the right panel before adding it to their timetable. The original Chinese interface shows 29 courses open for registration."],
+      ["assets/originals/planner-39.png", "Course comparison", "The selection panel narrows the course list to a shortlist for comparison."],
+      ["assets/originals/planner-35.png", "Weekly timetable", "The calendar places sections in their teaching periods so students can spot a clash."],
+      ["assets/originals/planner-34.png", "Registration risks", "The warning screen groups issues that need attention before enrollment."],
+      ["assets/originals/planner-37.png", "Degree progress", "The planner matches completed credits to the requirements for the student’s program."],
+      ["assets/originals/planner-67.png", "Scheduling rules", "On the administrative side, an editor defines the weeks, day and periods for a section."]
+    ],
     subtitle: "A course planner that flags timetable conflicts and shows which requirements a class could satisfy.",
     question: "Can I take this class and still stay on track?",
     summary: "A student can find an open seat, read great reviews and still pick a class that overlaps a lab. For my computer science capstone, I built a student planner and an administrative workspace that share the same course records. Students can see what a choice would change before they register.",
@@ -19,14 +27,19 @@ window.PORTFOLIO_PROJECTS = [
       ["Explain the warning", "A time conflict needs two course names and a time slot. A degree gap needs the relevant requirement. I kept those details visible alongside AI suggestions so students can check the reason for a recommendation."]
     ],
     details: ["Student planning", "Course administration", "Rule-based checks"],
-    credit: "Individual computer science graduation project. It runs locally with sample records and does not connect to a university system or an AI service."
+    credit: "Individual computer science graduation project. The original screens are from chapter 4 of my thesis. The interactive example runs locally with sample records."
   },
   {
     slug: "campus-homes", artwork: "01", accent: "lime",
     title: "Campus Homes", year: "2026", category: "Data & systems",
     type: "Individual coursework", format: "Interactive website",
     caption: "35,442 sales across 18 towns",
-    image: "assets/campus-homes.svg", imageAlt: "City illustration from Campus Homes",
+    collection: "Website screenshots", start: 0,
+    pages: [
+      ["assets/originals/homes-start.jpg", "Campus Homes", "The landing page introduces 35,442 recorded sales and links to the findings and the interactive workbench."],
+      ["assets/originals/homes-chart.png", "Median prices by city", "The ranked chart puts Davis first at $889,000, based on 941 qualifying sales."],
+      ["assets/originals/homes-map.png", "Map and comparison", "The map reflects the active filters. The comparison on the right shows the medians and sample sizes for Champaign and Urbana."]
+    ],
     subtitle: "An interactive guide to home prices and sales activity across 18 college towns.",
     question: "What changes across a city line?",
     summary: "Champaign and Urbana share a university. In the course data, a typical sale in Champaign was $10,100 higher. The two cities also had very different numbers of sales. I built a way to see both parts of the comparison at once.",
@@ -48,20 +61,39 @@ window.PORTFOLIO_PROJECTS = [
     slug: "forge-poster", aliases: ["forge-film"], artwork: "07", accent: "coral",
     title: "FORGE", year: "2026", category: "Design & storytelling",
     type: "Team project", format: "Prototype, poster and film",
-    caption: "Engineering evidence checks",
-    image: "assets/forge-poster.png", imageAlt: "FORGE engineering poster tracing a drone camera swap from source records to an answer",
-    video: "assets/forge-film.mp4", videoPoster: "assets/forge-film.png",
+    caption: "Play demo · 1:53 · English captions",
+    collection: "Film & poster", start: 0,
+    pages: [
+      ["assets/originals/forge-hd.png", "Prototype demo", "1:53 · English AI narration and captions. See how FORGE verifies Camera B’s mass and flags the missing flight test."],
+      ["assets/originals/poster-1.jpg", "Engineering poster", "Follow the camera change from the source documents through the checks that determine whether an answer is supported."]
+    ],
+    video: "assets/forge-narrated-en.mp4",
+    transcript: [
+      [0.55, "This is Forge's engineering question answering prototype, built with APN"],
+      [6.55, "A camera swap can change how a drone performs. Missing tests make that impact hard to predict."],
+      [13.52, "The assistant shows the evidence behind its answers and calls out what's missing."],
+      [19.6, "Let's start with a question the records can answer. What is the mass of Camera B?"],
+      [30.55, "The system finds a supported answer: 1.3 kg."],
+      [39.3, "Click the citation to check page one of the original camera specification."],
+      [49.7, "Now let's ask a different question. How much flight time would the new camera cost?"],
+      [59.45, "The system marks the answer as partial. It can describe the available evidence, but it can't quantify the flight-time reduction."],
+      [70.0, "It also names what's missing, including a flight test for Configuration B."],
+      [78.95, "Engineers can check a supported answer, or see what they still need."],
+      [85.0, "The prototype reads project records, links facts to sources, and uses code for calculations."],
+      [93.0, "The Forge team brings together students in artificial intelligence, computer science, and business analytics."],
+      [105.4, "Thanks for watching. You can find the team and our contact details here."]
+    ],
     subtitle: "A drone camera swap shows when an engineering assistant has enough evidence to answer.",
     question: "What does a heavier camera change?",
     summary: "An engineer replacing a drone camera might ask two questions in the same breath. How much heavier will the drone be? How many minutes of flight will it lose? We built our demonstration around the difference between those questions.",
     role: "I worked on checking the data extracted from engineering documents. I tested what happened when a value disappeared, a decimal moved or the text recognition was uncertain. I helped turn the camera comparison into a visual explanation.",
     tools: "Python, PDF and JSON extraction, verification reports",
-    exhibit: ["Ask about the camera swap", "Use the same two camera records to ask two different questions.", "Interactive walkthrough of the team demonstration. Answers follow the evidence in the example and do not call a live model."],
+    exhibit: ["Ask about the camera swap", "Use the same two camera records to ask two different questions.", "An additional calculation using the poster’s camera specifications. Answers follow the evidence in the example and do not call a live model."],
     note: ["What did the extraction checks catch?", "In one test I removed a camera’s mass row and left the number in the table text. The page and table checks still passed, but the field check reported the missing mass. A reviewer could then go straight to the source row. This is why the check needs a field name, unit and location as well as a number."],
     story: [
       ["Read the right field", "A number can appear several times in a document. A search for 1.30 might succeed even if the extraction skipped the camera mass row. I checked the value in its original context."],
       ["Test failure cases", "On copies of the extracted records, I removed a mass field, changed 1.3 to 13 and lowered the recognition confidence. These tests separate missing evidence, incorrect values and values that need human review."],
-      ["Show the stopping point", "The two verified masses let us calculate the weight change. A flight-time estimate needs a comparable endurance test or a validated model. The film demonstrates the mass calculation and illustrates how the assistant should respond when endurance evidence is missing."]
+      ["Show the stopping point", "The two verified masses let us calculate the weight change. A flight-time estimate needs a comparable endurance test or a validated model. In the film, the assistant cites page one of the specification for Camera B’s 1.30 kg mass. When asked about flight time, it identifies the missing test for Configuration B and leaves the change in minutes unresolved."]
     ],
     details: ["2 camera records", "+0.45 kg", "Flight time unresolved"],
     credit: "Chicago LEAD project with All Purpose Networks. I worked with Rohan Mangatt, Sai Charan Guntupalli and Vijay Pratap Singh. The prototype, poster and film are collaborative work. My verification checks address extraction quality. They do not certify aircraft performance."
@@ -71,7 +103,13 @@ window.PORTFOLIO_PROJECTS = [
     title: "California EV Charging", year: "2026", category: "Design & storytelling",
     type: "Team coursework", format: "Data presentation",
     caption: "58 California counties",
-    image: "assets/an1-presentation.png", imageAlt: "DataBridge presentation covering county rankings, data sources and validation results",
+    collection: "Final presentation", start: 1,
+    pages: [
+      ["assets/originals/an1-1.jpg", "The expansion question", "Our team’s original design sketch frames the decision about where to investigate new public charging capacity."],
+      ["assets/originals/an1-2.jpg", "County rankings", "Sutter, Contra Costa and Yuba lead on registered plug-in vehicles per public port. Growth adds context to the ranking."],
+      ["assets/originals/an1-3.jpg", "Joining the sources", "Each source is summarized at county level before the team joins the tables on a five-digit code."],
+      ["assets/originals/an1-4.jpg", "My validation checks", "I checked the values in four handoffs against both fact tables, county by county."]
+    ],
     subtitle: "A county shortlist for a charging network deciding where to investigate demand.",
     question: "Where are the most vehicles sharing each public port?",
     summary: "Sutter County had only 1,830 registered plug-in vehicles in our data, yet it led the ranking with 79.57 vehicles per port. Looking at the number of vehicles alone would have sent a field team somewhere else.",
@@ -92,13 +130,17 @@ window.PORTFOLIO_PROJECTS = [
     title: "Retail Pricing Analytics", year: "2026", category: "Data & systems",
     type: "Practicum coursework", format: "Data preparation",
     caption: "103,680 synthetic price rows",
-    image: "assets/pricing.svg", imageAlt: "Two store-type price rows connect to one shared sales record",
+    pair: "assets/originals/retail-pair.csv", guide: "assets/originals/retail-readme.txt",
+    collection: "Coursework", start: 0,
+    pages: [
+      ["assets/originals/retail-notes.png", "Handwritten analysis notes", "My notes on preserving leading zeros in product codes and checking a merge. Download two rows from the synthetic export to compare prices and sales."]
+    ],
     subtitle: "A retail data check that catches double-counted sales without losing regional prices.",
     question: "When do two rows represent one sale total?",
     summary: "A retailer needs city and rural prices side by side. In the synthetic data, both rows also carry the same sales dollars. A simple sum across store types would double the reported revenue.",
     role: "I built an analysis table for my BADM 550 assignment, matched private-label products with national equivalents and documented how to aggregate volume safely. I checked every pair again for this portfolio.",
     tools: "Python, pandas, Colab and CSV",
-    exhibit: ["Audit the total", "Switch between a direct sum and a total that counts each item, quarter and division once.", "The example below uses invented dollar amounts. The counts in the case study come from the synthetic coursework export. No client transactions appear here."],
+    exhibit: ["Audit the total", "Switch between a direct sum and a total that counts each item, quarter and division once.", "Item 101632, Q1, division CV. Both rows come from the synthetic coursework export. No client transactions appear here."],
     note: ["What happens when sales are blank?", "Of 51,840 matched pairs, 45,939 had a sales amount and 5,901 had no amount in either row. Leaving those values missing preserves the distinction between an item with zero sales and one with no reported sales. If two amounts disagreed, I would flag that pair for review before summing."],
     story: [
       ["Match the product", "I kept product codes as text so leading zeros survived the import. Then I matched each eligible private-label item to a national product using the normalized comparison code, division and quarter."],
@@ -113,7 +155,15 @@ window.PORTFOLIO_PROJECTS = [
     title: "Life English", year: "2026", category: "Data & systems",
     type: "Personal project", format: "Mobile app prototype",
     caption: "Everyday language practice",
-    image: "assets/language.svg", imageAlt: "A Life English practice card asking for a change to a restaurant order",
+    collection: "Prototype screenshots", start: 0, mobileStart: 3,
+    pages: [
+      ["assets/originals/life-review.png", "Daily review", "The review screen brings back a request from a restaurant visit. These are screenshots of the original Chinese-language prototype with a sample entry."],
+      ["assets/originals/life-expression.png", "Finding the words", "A learner asks how to change a side dish. The app suggests a phrase and shows how to reuse the same pattern in other settings."],
+      ["assets/originals/life-practice.png", "Speaking practice", "The learner can save the phrase and try using it in a follow-up conversation."],
+      ["assets/originals/phone-review.png", "Mobile · Daily review", "A saved request comes back for review. The learner can try it before revealing the answer."],
+      ["assets/originals/phone-expression.png", "Mobile · A reusable phrase", "One restaurant request becomes a pattern the learner can use to ask for other substitutions."],
+      ["assets/originals/phone-practice.png", "Mobile · A follow-up question", "The server mentions an extra charge. The learner can try replying, ask for a hint or record a self-assessment."]
+    ],
     subtitle: "A mobile notebook that turns a phrase from everyday life into a short recall exercise.",
     question: "Could I say it again tomorrow?",
     summary: "When I hear a useful expression, I often remember the situation better than the words. I designed Life English around that memory. A learner can save a phrase, return to the situation later and try speaking before seeing the answer.",
@@ -134,7 +184,18 @@ window.PORTFOLIO_PROJECTS = [
     title: "Zillow Virtual Staging", year: "2026", category: "Research & strategy",
     type: "Team coursework", format: "Research and policy",
     caption: "A board proposal for AI staging",
-    image: "assets/zillow-research.jpg", imageAlt: "Group 20 evidence review of AI staging on Zillow Showcase",
+    collection: "Final presentation", start: 1,
+    pages: [
+      ["assets/originals/zillow-1.jpg", "The board question", "Our team asks what Zillow should check before it expands virtual staging."],
+      ["assets/originals/zillow-2.jpg", "Showcase adoption", "I charted Showcase’s share of new for-sale listings. The 5.4% figure describes the whole product."],
+      ["assets/originals/zillow-3.jpg", "Engagement evidence", "I separated Zillow’s reported engagement for Showcase from the effect of any one feature."],
+      ["assets/originals/zillow-4.jpg", "Risk disclosures", "The team counted words in sentences that mention AI risk across annual filings."],
+      ["assets/originals/zillow-5.jpg", "Evidence gaps", "The scorecard distinguishes documented safeguards from measured outcomes."],
+      ["assets/originals/zillow-6.jpg", "Checking the count", "Two counting methods provide a cross-check for the filing analysis."],
+      ["assets/originals/zillow-7.jpg", "Board proposal", "Five proposed rules describe how the board could review staging outcomes."],
+      ["assets/originals/zillow-8.jpg", "Testing the rules", "Two past cases put the proposed pause and correction rules to the test."],
+      ["assets/originals/zillow-9.jpg", "Sources and disclosure", "The final slide records the team’s verification steps and AI disclosure."]
+    ],
     policy: "assets/zillow-board-policy.pdf",
     subtitle: "A board proposal for checking what AI changes in real estate photographs.",
     question: "What can a board learn from a rise in listing views?",
@@ -156,7 +217,18 @@ window.PORTFOLIO_PROJECTS = [
     title: "The Inventory Decision", year: "2026", category: "Research & strategy",
     type: "Individual writing", format: "Research paper",
     caption: "Small retailers in Durban",
-    image: "assets/inventory-paper.png", imageAlt: "Opening page of my research paper on reordering stock in small clothing stores",
+    collection: "Research paper", start: 0,
+    pages: [
+      ["assets/originals/paper-2.png", "Page 2 · Introduction", "A small clothing store in Durban faces a decision about restocking. The paper opens with the information an owner would need."],
+      ["assets/originals/paper-3.png", "Page 3 · The argument", "Why a sales trend needs to be read alongside stock on hand and the next delivery."],
+      ["assets/originals/paper-4.png", "Page 4 · Evidence", "What the research can tell us about the decision in a small shop."],
+      ["assets/originals/paper-5.png", "Page 5 · Record errors", "How the direction of an inventory error changes the risk of waiting."],
+      ["assets/originals/paper-6.png", "Page 6 · Daily use", "What it takes to keep a dashboard useful when staff time is limited."],
+      ["assets/originals/paper-7.png", "Page 7 · Applying the idea", "How a store could check whether the information helps someone make a decision."],
+      ["assets/originals/paper-8.png", "Page 8 · Conclusion", "What still needs to be tested in stores."],
+      ["assets/originals/paper-9.png", "Page 9 · References", "Sources cited in the paper."],
+      ["assets/originals/paper-10.png", "Page 10 · References", "The remaining sources cited in the paper."]
+    ],
     subtitle: "A research essay on what a clothing retailer should check before placing a repeat order.",
     question: "The dashboard says four shirts are left. Would you reorder?",
     summary: "The owner of a small clothing shop can lose a sale by waiting too long or tie up cash by buying too soon. My paper examines how a retailer in Durban could combine recent demand, a physical stock check and the timing of the next delivery.",

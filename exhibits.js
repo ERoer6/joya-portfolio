@@ -66,9 +66,9 @@
     },
     "retail-pricing"(root) {
       install(root,tabs(["Sum both rows","Count each group once"],"Sales aggregation"),i=>
-        '<div class="pair">'+fact("City price","$3.49","Shared sales · $120")+fact("Rural price","$3.79","Shared sales · $120")+'</div>'+
-        (i ? result("$120 in sales","The two records share an item, quarter and division. Keep one sales amount after confirming the match. Both suggested prices remain available for comparison."):
-        result("$240 double-counts sales","Adding $120 twice is tempting because the prices differ. The two rows describe the same sales amount. Switch to counting each group once.")));
+        '<div class="pair">'+fact("City price","$2.19","Shared sales · $2,742.86")+fact("Rural price","$2.25","Shared sales · $2,742.86")+'</div>'+
+        (i ? result("$2,742.86 in sales","The two records share an item, quarter and division. Keep one sales amount after confirming the match. Both suggested prices remain available for comparison."):
+        result("$5,485.72 double-counts sales","Adding $2,742.86 twice is tempting because the prices differ. The two rows describe the same sales amount. Switch to counting each group once.")));
     },
     "life-english"(root) {
       const cards=[

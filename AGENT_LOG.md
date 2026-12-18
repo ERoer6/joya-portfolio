@@ -11,3 +11,7 @@ I asked Codex to check the Canvas requirements and identify overlapping projects
 I used Codex locally for English drafting, implementation, visual previews and testing. The site distinguishes interactive adaptations from the original applications, labels illustrative values, and credits team contributions. The agent cross-checked the Campus Homes medians and sample sizes against the final course project and checked matching rows in the synthetic retail export.
 
 Browser checks covered the project filters, preview dialogs, interactive examples, navigation, media playback and reduced-motion behavior. Test widths included 320, 375, 390, 820, 1366 and 1440 CSS pixels. These checks used desktop browser emulation.
+
+## Original work and film revision
+
+I asked Codex to foreground original materials across the eight projects and locate the final AI-narrated FORGE film. The update uses screenshots from my thesis, original local application builds, course exports, individual presentation slides and research pages. The Life English captures use a temporary sample entry. The pricing example now uses a pair of synthetic rows from my submission. I kept the interactive adaptations separate from the original work. Browser checks covered the gallery, enlarged views, playback and transcript seeking. No material was submitted or published in this revision.

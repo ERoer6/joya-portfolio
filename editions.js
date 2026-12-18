@@ -81,12 +81,6 @@
   const ink=['','#bdeef0','#101e35','#102540','#fbe6b9','#fbe6b9','#102540','#101e35','#bdeef0'];
   const accent=['','#f6bb34','#7d2027','#7d2027','#85c9d3','#85c9d3','#7d2027','#7d2027','#f6bb34'];
   let panels=[];
-  const canHover=matchMedia('(hover:hover)');
-  // Scrolling a drawing under a stationary mouse should leave it intact.
-  let pointerMotion=0;
-  document.addEventListener('pointermove',e=>{
-    if(e.pointerType!=='touch'&&(e.movementX||e.movementY))pointerMotion++;
-  },{passive:true});
   // Cache projected positions to fit the rotating outline inside the type margins.
   const screen=new Float32Array(24000);
   function project(paths,ca,sa,cb,sb,w,h,id){
@@ -108,7 +102,7 @@
       const next=el.classList.contains("next-art");
       const region=card||el.parentElement;
       if(id&&!next) el.style.setProperty('--link-name','edition-'+id);
-      return {el,id,card,next,region,sample:region.querySelector(".work-sample"),mouse:pointerMotion,paths:id?model(id):null,c:el.getContext('2d'),x:0,y:0,p:0};
+      return {el,id,card,next,region,sample:region.querySelector(".work-sample"),paths:id?model(id):null,c:el.getContext('2d'),x:0,y:0,p:card?1:0};
     });
   }
   function circle(c,x,y,r,fill){
@@ -122,15 +116,9 @@
     const color=card?ink[id]:!next?"#102540":'#94e4f5',highlight=card?accent[id]:!next?"#7d2027":'#f6bb34';
     const active=hit&&!still&&!next;
     const sample=s.sample;
-    const expanded=card?.classList.contains('previewing');
-    // On touch screens the explicit Preview control replaces hover.
-    const inside=active&&my>.15*h&&my<.86*h&&mx>w*.1&&mx<w*.9&&canHover.matches;
-    if(!inside||s.scroll!==scrollY||expanded)s.entered=null;
-    else if(s.mouse!==pointerMotion&&s.entered==null)s.entered=t;
-    s.mouse=pointerMotion;
-    s.scroll=scrollY;
-    const hover=inside&&s.entered!=null&&t-s.entered>.38;
-    const target=expanded||hover?1:0;
+    // The original stays readable until the visitor explicitly opens the drawing.
+    const expanded=card && !card.classList.contains('previewing');
+    const target=expanded?1:0;
     const lag=1-expDecay(dt,target ? .28 : .20);
     s.p=still?Number(!!expanded):s.p+(target-s.p)*lag;
     if(Math.abs(s.p-target)<.001)s.p=target;
@@ -257,7 +245,7 @@
   function render(t,pointer,still,dt){
     for(const s of panels){
       const {el,c}=s,box=el.getBoundingClientRect();
-      if(box.top>innerHeight||box.bottom<0||!box.width){s.entered=null;s.mouse=pointerMotion;continue;}
+      if(box.top>innerHeight||box.bottom<0||!box.width)continue;
       const w=el.clientWidth,h=el.clientHeight,d=Math.min(1.65,devicePixelRatio||1);
       const W=Math.round(w*d),H=Math.round(h*d);
       if(el.width!==W||el.height!==H){el.width=W;el.height=H;}
