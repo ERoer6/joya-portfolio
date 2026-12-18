@@ -12,12 +12,10 @@
   const blue="#102540", lime="#f6bb34", paper="#fff8e9";
   const paused=()=>root.classList.contains("paused");
   let frame, started=false, scenes=[], art=[], links=[], clock=0, last=0, phaseIndex=4;
-  let pointer={x:-1000,y:-1000}, pulse=-10, activeKey=-1, flash=-10;
+  let pointer={x:-1000,y:-1000}, pulse=-10, flash=-10;
   let seed=9231;
   const random=()=>((seed=seed*16807%2147483647)/2147483647);
   const stars=Array.from({length:450},()=>[random(),random(),random(),random()]);
-  const notes=["D5","F5","A5","G5","E5","C5","E5","D5"];
-  const pitches=[587.33,698.46,880,783.99,659.26,523.25,659.26,587.33];
   const phases=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent"];
 
   // An elliptical terminator changes sides after the full moon.
@@ -169,124 +167,146 @@
     }
     c.restore();
   }
-  let breath=0, pitchTime=-5, scorePhase=4, previousPhase=4, phaseStart=-5;
-  const aqua="#85c9d3", orange="#ef6531", night="#101e35";
-
-  // A continuous phase angle makes the terminator travel across the disc.
-  function currentPhase(){
-    return mix(previousPhase,scorePhase,paused()?1:ease(0,.38,clock-phaseStart));
-  }
-  function selectPhase(i){
-    previousPhase=currentPhase();
-    scorePhase=i+8*Math.round((previousPhase-i)/8);
-    phaseStart=clock;
-  }
-  function disc(c){
-    surface ||= lunarTexture();
+  // Cache the printed sky and ridgelines. Only the water and starlight move.
+  const landscape=$(".nocturne"), music=$(".soundtrack audio");
+  let print, breath=0;
+  const ink="#101e35";
+  function printNight(w,h,x,y,r,horizon,mobile,d){
+    const layer=document.createElement("canvas");
+    layer.width=Math.round(w*d);layer.height=Math.round(h*d);
+    const c=layer.getContext("2d");
+    c.scale(d,d);
+    const glow=c.createRadialGradient(x,y,r*.7,x,y,Math.max(h,w*.4)*.74);
+    glow.addColorStop(0,"#26617b");glow.addColorStop(.6,"#12324f");glow.addColorStop(1,ink);
+    c.fillStyle=glow;c.fillRect(0,0,w,h);
+    // A pair of fine broken arcs echoes the orbit on the cover.
+    for(let k=0;k<3;k++){
+      c.setLineDash(k===1?[1,5]:[]);
+      c.strokeStyle=k===1?"#a8dad988":"#a8dad942";
+      c.lineWidth=.8;c.beginPath();
+      c.arc(x,y,r*[1.21,1.26,1.54][k],2.3,6.6);c.stroke();
+    }
+    c.setLineDash([]);
+    const gold=c.createLinearGradient(0,y-r,0,y+r);
+    gold.addColorStop(0,"#fff0be");gold.addColorStop(.6,"#ffd06a");gold.addColorStop(1,"#ed7138");
+    dot(c,x,y,r,gold);
     c.save();
-    dot(c,20,13,252,orange);
-    c.beginPath();c.arc(0,0,252,0,tau);c.clip();
-    c.drawImage(surface,-252,-252,504,504);
-    c.fillStyle="#ffbc1270";c.fillRect(-252,-252,504,504);
-    // One semicircle and one elliptical arc form the unlit part.
-    const a=currentPhase()*tau/8, direction=sin(a)>=0?1:-1;
-    c.scale(direction,1);
-    c.beginPath();c.arc(0,0,252,Math.PI/2,1.5*Math.PI);
-    c.ellipse(0,0,252*Math.abs(cos(a)),252,0,-Math.PI/2,Math.PI/2,cos(a)<0);
-    c.fillStyle="#092b48ef";c.fill();
+    c.beginPath();c.arc(x,y,r,0,tau);c.clip();
+    for(let i=0;i<100;i++){
+      const p=i/100;
+      line(c,x-r,y-r+2*r*p,x+r,y-r+2*r*p,'rgba(224,84,36,'+.44*p*p+')',p*1.6);
+    }
     c.restore();
-    c.strokeStyle="#fff0bfaa";c.lineWidth=1.5;c.beginPath();c.arc(0,0,252,0,tau);c.stroke();
-  }
-
-  // Draw the instrument in its own coordinate system. Eight pads respond to the keyboard.
-  function silverFlute(c,energy){
-    c.save();
-    c.rotate(-.46+.018*sin(clock*.64));
-    const metal=c.createLinearGradient(0,-19,0,19);
-    ["#497991",paper,"#bce8eb","#547993","#152d49","#86c8da",paper].forEach((v,i)=>metal.addColorStop(i/6,v));
-    const band=(x,width,height,fill)=>{
-      c.fillStyle=fill;c.strokeStyle=night;c.lineWidth=2;
-      c.fillRect(x,-height/2,width,height);c.strokeRect(x,-height/2,width,height);
-    };
-    band(-448,896,37,metal);
-    line(c,-446,-11,445,-11,"#ffffff",2);
-    for(const x of [-448,-438,-348,-340,143,150,213,219,432,441])band(x,6,42,x===441?lime:metal);
-    for(const y of [-20,-15]){
-      line(c,-420,y,133,y,night,5);line(c,-421,y-1,133,y-1,paper,2);
-    }
-    for(const x of [-416,-347,-272,-165,-89,-17,54,131]){
-      dot(c,x,-18,6,night);dot(c,x,-19,4,paper);
-    }
-    for(const [i,x] of [-396,-367,-315,-276,-238,-195,-152,-107,-66,-26,20,63,104].entries()){
-      const selected=[2,3,4,6,7,8,10,11].indexOf(i);
-      const lit=activeKey>=0&&selected===activeKey;
-      const y=(i%3===1?-4:2)+ (lit?3:0), r=i>1?17:12;
-      line(c,x-8,-19,x,y,night,7);line(c,x-8,-19,x,y,paper,3);
-      if(lit)dot(c,x,y,r+11+12*energy,"#fef7c466");
-      dot(c,x,y,r+2,night);dot(c,x,y,r,metal);dot(c,x,y,r-3,night);
-      dot(c,x,y,r-5,lit?orange:paper);dot(c,x,y,r-8,lit?lime:"#aacacd");
-      dot(c,x-3,y-3,2.8,paper);
-      if(lit)spark(c,x,y,11,paper);
-    }
-    c.beginPath();c.ellipse(363,-4,37,21,0,0,tau);
-    c.fillStyle=metal;c.fill();c.stroke();
-    c.beginPath();c.ellipse(363,-6,17,9,0,0,tau);c.fillStyle=night;c.fill();
-    c.restore();
-  }
-
-  function flute(){
-    const el=$(".harmonics");
-    const rect=el.getBoundingClientRect();
-    if(!rect.width||rect.bottom<0||rect.top>innerHeight)return;
-    const [c,w,h]=canvas(el),still=paused(),energy=still?0:breath;
-    const entry=still?1:ease(0,rect.height*.76,innerHeight-rect.top);
-    const drift=still?0:clamp((pointer.x-rect.left)/rect.width)-.5;
-    c.save();c.translate(w/2,h/2);c.scale(w/1000,w/1000);
-    for(let i=0;i<125;i++){
-      const [u,v,z]=stars[i];
-      const x=950*(u-.5),y=625*(v-.5);
-      const near=still?0:clamp(1-Math.hypot(rect.left+w/2+x*w/1000-pointer.x,rect.top+h/2+y*w/1000-pointer.y)/105);
-      if(near>0)line(c,x,y,(pointer.x-rect.left-w/2)*1000/w,(pointer.y-rect.top-h/2)*1000/w,'rgba(133,201,211,'+near*.6+')',1.2);
-      dot(c,x,y,1+z*1.4,i%4?"#c0e8ea90":lime);
-    }
-    c.save();
-    c.scale(.75+.25*entry,.75+.25*entry);
-    for(let i=0;i<144;i++){
-      const a=i*tau/144+clock*.023;
-      const r=(i%6===0?302:290)+energy*18*(1+sin(i*.7));
-      line(c,282*cos(a),282*sin(a),r*cos(a),r*sin(a),i%6===0?lime:"#85c9d396",1.5);
-    }
-    // Five orbiting lines form the musical staff, behind and in front of the moon.
-    const orbit=(t,k)=>{
-      const r=456+k*7;
-      const y=(135+k*11)*sin(t)+energy*22*sin(8*t+clock*7+k*.35);
-      const x=r*cos(t);
-      return [x*.97-y*.22,y*.97+x*.22];
-    };
-    function staffHalf(front){
-      const offset=front?0:Math.PI;
-      for(let k=-2;k<=2;k++){
-        const track=u=>orbit(offset+u*Math.PI,k);
-        path(c,100,track,front?(k===0?paper:"#8ed4dcdb"):"#85c9d385",k===0?2.4:1.4);
-        for(let i=0;i<10;i++){
-          const u=(clock*.043+i/10+k*.131+1)%1;
-          dot(c,...track(u),i%4?2.1:4.2,i%4?paper:orange);
-        }
-        if(energy>0)dot(c,...track(clamp((clock-pitchTime)*2.1)),energy*12+2,paper);
+    // Broken cloud ribbons and banks of hills, cut from successively darker inks.
+    for(const [u,v,size] of [[-1.44,-.34,.83],[.38,.08,1.15],[-1.23,.34,.7]]){
+      for(let j=0;j<7;j++){
+        const yy=y+r*v+j*r*.013;
+        line(c,x+r*(u+.16*cos(j)),yy,x+r*(u+size+.22*sin(j*3.4)),yy,"#ffe2a390",r*.006);
       }
     }
-    staffHalf(false);
-    disc(c);
-    staffHalf(true);
+    const span=mobile?w*1.12:Math.max(w*.69,h*.93),start=x-span*.5;
+    const ranges=[
+      [[.38,.32,.22,.37,.53,.61,.5,.41,.55,.67,.57,.44,.59,.4,.33,.43,.31],"#599da9","#b8e2d9"],
+      [[.45,.5,.42,.56,.69,.64,.74,.78,.66,.83,.69,.65,.51,.58,.4,.36,.43],"#22647b","#80c6cf"],
+      [[.47,.35,.46,.53,.66,.74,.79,.88,.93,.87,.79,.68,.75,.66,.56,.52,.41],"#143e58","#4ca6b4"],
+      [[.51,.55,.63,.72,.76,.86,.9,.97,1.03,1.01,.96,.94,.9,.81,.72,.67,.56],"#0d263f","#358498"]
+    ];
+    c.save();c.beginPath();c.rect(0,0,w,horizon);c.clip();
+    ranges.forEach(([a,fill,stroke],k)=>{
+      const ridge=p=>{
+        const q=clamp(p)*15.999,j=Math.floor(q);
+        const z=mix(a[j],a[j+1],mix(q-j,ease(0,1,q-j),.54));
+        return horizon+(z-1)*r*1.99 + r*(.017*sin(79*p+k)+.009*cos(212*p-k)+.004*sin(440*p));
+      };
+      c.beginPath();c.moveTo(start,horizon);
+      for(let j=0;j<=580;j++)c.lineTo(start+j/580*span,ridge(j/580));
+      c.lineTo(w,ridge(1));c.lineTo(w,horizon);c.closePath();c.fillStyle=fill;c.fill();
+      c.save();c.clip();
+      for(let i=0;i<52;i++){
+        path(c,360,p=>[start+p*span,ridge(p+.001*i*sin(5*p+k))+.022*r*i],stroke+(i===0?"d0":"62"),i===0?1:.65);
+      }
+      c.restore();
+    });
     c.restore();
-    spark(c,-333,-189,46+5*sin(clock*1.4),lime);
-    spark(c,-386,-137,12,aqua);
-    spark(c,322,202,30+energy*24,paper);
-    spark(c,383,248,13,orange);
-    c.rotate((entry-1)*.33);
-    c.translate(0,4*sin(clock*.85)+drift*7);
-    silverFlute(c,energy);
+    const lake=c.createLinearGradient(0,horizon,0,h);
+    lake.addColorStop(0,"#35798a");lake.addColorStop(.31,"#164964");lake.addColorStop(1,"#0b203a");
+    c.fillStyle=lake;c.fillRect(0,horizon,w,h-horizon);
+    // Fine paper grain. Use a local seed so resizing never changes the starfield.
+    const tile=document.createElement("canvas");tile.width=tile.height=192;
+    const g=tile.getContext("2d"),pixels=g.createImageData(192,192);
+    let s=73;
+    for(let i=0;i<pixels.data.length;i+=4){
+      s=s*16807%2147483647;
+      pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=s%2?255:0;
+      pixels.data[i+3]=s%29;
+    }
+    g.putImageData(pixels,0,0);c.fillStyle=c.createPattern(tile,"repeat");c.fillRect(0,0,w,h);
+    return layer;
+  }
+  function nocturne(){
+    const rect=landscape.getBoundingClientRect();
+    if(!rect.width||rect.bottom<0||rect.top>innerHeight)return;
+    const [c,w,h]=canvas(landscape),mobile=innerWidth<=800,still=paused();
+    const x=w*(mobile ? .54 : .743), y=h*(mobile ? .435 : .408);
+    const r=Math.min(h*.237,w*(mobile ? .205 : .136)), horizon=h*.66;
+    const d=c.getTransform().a;
+    if(!print||print.width!==landscape.width||print.height!==landscape.height||print.mobile!==mobile){
+      print=printNight(w,h,x,y,r,horizon,mobile,d);
+      print.mobile=mobile;
+    }
+    const progress=still?1:ease(0,Math.min(innerHeight*.64,h*.78),innerHeight-rect.top);
+    c.drawImage(print,0,0,w,h);
+    const mx=pointer.x-rect.left,my=pointer.y-rect.top, radius=Math.min(r*.94,130);
+    const t=clock*.47,beat=still?0:breath;
+    for(let i=0;i<210;i++){
+      const [u,v,z,a]=stars[i],X=w*(mobile?u:.36+.64*u),Y=v*h*.47;
+      if(Math.hypot(X-x,Y-y)<r*1.03)continue;
+      const near=still?0:clamp(1-Math.hypot(X-mx,Y-my)/radius);
+      if(near>0)line(c,X,Y,mx,my,'rgba(163,220,231,'+near*.74+')');
+      dot(c,X,Y,.28+z*.92+near*1.7,'rgba(255,248,216,'+(.63+.3*sin(a*28+t*3))+')');
+    }
+    for(const [u,v,size] of [[-1.45,-.84,.109],[-1.67,-.64,.038],[1.11,-1.03,.07],[1.54,-.44,.029],[-.57,-1.12,.027]]){
+      spark(c,x+r*u,y+r*v,r*size*(1+.12*sin(t*3+u)+beat*.16),size>.08?lime:paper);
+    }
+    // Five trails travel together like a staff. Notes float between the lines.
+    const skyPath=(p,k)=>{
+      const a=x+(p-.5)*r*5.2;
+      const high=.61+.59*sin(4.63*p-1.55)+.24*p+.043*sin(t+p*8);
+      return [a,y-r*(high+k*.039)+beat*r*.026*sin(18*p+t*6+k*.4)];
+    };
+    for(let k=-2;k<=2;k++){
+      const point=p=>skyPath(p*progress,k);
+      const fade=c.createLinearGradient(x-r*2.6,0,x+r*2.6,0);
+      fade.addColorStop(0,"#f9c47300");fade.addColorStop(.34,"#fece78b8");fade.addColorStop(.66,"#ffe3a2af");fade.addColorStop(1,"#ffcb7600");
+      path(c,140,point,fade,k===0?1.15:.66);
+      for(let i=0;i<7;i++){
+        const p=(i/7+t*.033+k*.228+2)%1;
+        dot(c,...point(p),(.9+1.6*sin(i*4+k)**2+beat)*sin(p*Math.PI),k?paper:lime);
+      }
+    }
+    // Short strokes of moonlight expand with the recorded dynamics of the score.
+    for(let i=0;i<stars.length;i++){
+      const [u,v,z,a]=stars[i],q=v*v,Y=horizon+(h-horizon)*q;
+      const light=i%3!==0;
+      const drift=(.025+q*.18)*(1+beat*.36)*sin(t*3+v*22+u*3);
+      const X=x+r*(light?(u-.5)*(.69+1.8*q)+drift:(u-.5)*5.4);
+      const reach=(.012+.14*z*z+q*.08)*r*(.74+.23*sin(t*4+a*20)+beat*.25);
+      const alpha=(light ? .94-.6*q : .42)*(.78+.22*sin(t*3+i));
+      line(c,X-reach,Y,X+reach,Y,(light?(a<.26?'rgba(255,130,60,':'rgba(255,219,130,'):'rgba(132,214,222,')+alpha+')',.6+z*1.45+q);
+    }
+    // A small folded sail provides a sense of scale.
+    c.save();c.translate(x+r*(.73+.09*sin(t)),horizon+r*(.49+.009*cos(t*3)));c.scale(r/150,r/150);
+    c.rotate(.022*sin(t*4));
+    const sail=(color,...points)=>{c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(...p);c.closePath();c.fill();};
+    sail("#f46b3b",[-3,-66],[-4,-7],[-34,-7]);sail("#ffcc80",[0,-57],[21,-7],[0,-7]);
+    sail("#0b1a2a",[-38,-4],[32,-4],[24,3],[-28,3]);
+    line(c,-46,5,40,5,"#ffe0a5",1.1);
+    for(let i=0;i<8;i++)line(c,-24+sin(i+t)*7,8+i*3,15-i*2,8+i*3,"#fa905f99",1.2);
     c.restore();
+    const veil=mobile?c.createLinearGradient(0,0,0,h*.19):c.createLinearGradient(w*.38,0,w*.641,0);
+    veil.addColorStop(0,ink);veil.addColorStop(.31,"#101e35ef");veil.addColorStop(1,"#101e3500");
+    c.fillStyle=veil;c.fillRect(0,0,w,h);
+    if(progress<1){c.globalAlpha=1-progress;c.fillStyle=ink;c.fillRect(0,0,w,h);c.globalAlpha=1;}
   }
   const trail=[];
   function cursor(c,dark){
@@ -619,8 +639,8 @@
         continue;
       }
       if(el.matches('.work-toolbar'))continue;
-      const keyboard=el.dataset.reveal==="keys";
-      const start=ease(0,keyboard?60:Math.min(h*.32,ht*.65+60),h-y);
+      const soundtrack=el.dataset.reveal==="music";
+      const start=ease(0,soundtrack?60:Math.min(h*.32,ht*.65+60),h-y);
       const end=ease(0,Math.min(h*.28,ht*.6+40),y+ht-bar);
       const show=paused()||el.matches(":focus-within")?1:Math.min(start,end);
       if(el.dataset.visible===String(show)) continue;
@@ -630,7 +650,7 @@
       if(show===1){el.style.transform="";el.style.clipPath="";continue;}
       if(card){
         el.style.transform='translateY('+dir*v*12+'px)';
-      } else if(keyboard||el.matches(".finale")){
+      } else if(soundtrack||el.matches(".finale")){
         el.style.transform='translateY('+dir*v*18+'px)';
 
       } else if(el.dataset.reveal==="wipe" || el.matches(".detail-credit,.detail-next")){
@@ -646,16 +666,6 @@
     const work=$("#work"), detail=$(".detail-hero");
     if(!work&&!detail)return;
     const top=(work||detail).getBoundingClientRect().top;
-    if(activeKey>=0&&!paused()){
-      const p=$(".keys .on")?.getBoundingClientRect();
-      if(p && p.top>bar && p.top<h+50){
-        const center=p.left+p.width/2;
-        for(let j=0;j<28;j++){
-          const a=(clock*1.7+j/28)%1;
-          dot(c,center+sin(j*7+a*2)*a*38,p.top-a*66,1.7*(1-a),lime);
-        }
-      }
-    }
     if(top<h+100 && top> -100){
       const y=detail?detail.getBoundingClientRect().bottom-29:top+49;
       const amp=(detail?11:w<600?14:22)*(1+Math.max(0,1-(clock-flash)));
@@ -717,72 +727,51 @@
     };
   }
 
-  function instrument(){
-    const keys=$(".keys"), play=$("#play"), pitch=$("#pitch");
-    keys.innerHTML=notes.map((note,i)=>'<button type="button" aria-label="'+phases[i]+', play '+note+'">'+phase(i)+note+'</button>').join("");
-    const buttons=all(".keys button");
-    let audio, voice, timer, sequencing=false;
-    function stop(){
-      clearTimeout(timer);
-      if(voice){
-        const t=audio.currentTime;
-        voice.gain.cancelScheduledValues(t);
-        voice.gain.setTargetAtTime(0,t,.012);
-        voice=null;
+  // RMS envelope of the final track, at about 16 samples per second.
+  const levels=Array.from("a9988888767877668765555543443336a98877665566545aa987aa876aa865cdcba9877788766ba87665544a9865dccaaa988799887bccb987655443335988779baa89bccaccddbddab78898accbbbbaa97aa988acccccbb99aa96bbbbbcbcbbcbbcaa9877adec8aaa98cddccddcddddcbadeefeeeeb88776998889bbb88bbbabcbbbaaa979a988dcddcddbcecdebabcddddddb9aaa8accdcccbb99bcca9bbbbcbbb78abc9bcccbbbcbbbcccaaaaa99776543333449a9989ca99bbba8bcba887755aa876ddba898877bb978cb98777657ba98aedcaaa9989bcb9bcba9987659dddceedcba87766665557765556776589987bbbbccbbaddcbacddedfebabba8acbbbb9aaabba99bdcccdccaccc9eeeefeeecadefcbdddddcc98bab9efffefffeffefffffc9988776659eeedccccadefebbabbbbb989997bdcbccbba9bbb9ceddcccc99cddbdefeeeedbbddd9defdbddb7accabeeedddddddedcb9aa987bddd99bba6bcdedcedceecdecbdcba9a9879aba9bbaaa999779aba89999aaaa78abb8baabaaaa99bbaa988888cefeabcba8bbbbabba98aaa879bcccdccceedebbaa98abccb9bbaa9abcdbddbcb88887bbccbcccbaaaaa979a988888886788759bbbbbbbbbbbbccbbbbbcbbbaaba9a954444368776665655554455554449a987543333322211111111111111100000000000000000000000000000000000000000000000",v=>parseInt(v,16)/15);
+  function player(){
+    const toggle=$("#play"), range=$(".scrub input"), wave=$(".scrub canvas");
+    const time=$("#elapsed"),error=$(".audio-error");
+    const format=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+    function update(){
+      const duration=Number.isFinite(music.duration)?music.duration:64.35;
+      range.max=duration;
+      range.value=music.currentTime;
+      const current=clamp(music.currentTime/duration);
+      time.textContent=format(music.currentTime)+" / "+format(duration);
+      range.setAttribute("aria-valuetext",time.textContent.replace(" / "," of "));
+      toggle.classList.toggle("playing",!music.paused);
+      toggle.setAttribute("aria-label",(music.paused?"Play":"Pause")+" Moonlit Current");
+      const [c,w,h]=canvas(wave);
+      const n=Math.floor(w/4);
+      c.lineCap="round";
+      for(let i=0;i<n;i++){
+        const a=Math.floor(i*levels.length/n), b=Math.floor((i+1)*levels.length/n);
+        const rms=levels.slice(a,b).reduce((total,v)=>total+v*v,0)/(b-a);
+        const size=1+Math.min(1,rms*1.46)*(h*.36);
+        const x=(i+.5)*w/n;
+        line(c,x,h/2-size,x,h/2+size,i/n<current?lime:"#98c7d3",2);
       }
-      buttons.forEach(b=>b.classList.remove('on'));
-      activeKey=-1;sequencing=false;
-      play.classList.remove('playing');
-      play.textContent="Play melody";
+      if(current>0)line(c,w*current,2,w*current,h-2,paper,1.65);
       refresh();
     }
-    function sound(i,sequence){
-      if(!window.AudioContext){pitch.textContent="Audio unavailable";return;}
-      audio ||= new AudioContext();
-      if(audio.state==='suspended')audio.resume();
-      const t=audio.currentTime,d=i===7?.92:.53;
-      activeKey=i;pitchTime=clock;selectPhase(i);
-      buttons.forEach((b,n)=>{
-        b.classList.toggle("on",n===i);
-        b.classList.toggle("selected",n===i);
-        if(n===i)b.setAttribute("aria-current","true");
-        else b.removeAttribute("aria-current");
-      });
-      pitch.parentElement.style.setProperty("--played",(i+1)/notes.length);
-      pitch.textContent=phases[i]+' · '+notes[i];
-      const out=audio.createGain();
-      voice=out;
-      out.connect(audio.destination);
-      out.gain.setValueAtTime(0,t);
-      out.gain.linearRampToValueAtTime(.095,t+.065);
-      out.gain.exponentialRampToValueAtTime(.058,t+d*.65);
-      out.gain.exponentialRampToValueAtTime(.0001,t+d);
-      // A breath-shaped envelope, weak upper harmonics and slight vibrato.
-      const lfo=audio.createOscillator(),depth=audio.createGain();
-      lfo.frequency.value=5;depth.gain.value=4;lfo.connect(depth);lfo.start(t);lfo.stop(t+d);
-      [1,.12,.045].forEach((v,k)=>{
-        const osc=audio.createOscillator(),gain=audio.createGain();
-        gain.gain.value=v;osc.frequency.value=pitches[i]*(k+1);
-        depth.connect(osc.detune);osc.connect(gain).connect(out);osc.start(t);osc.stop(t+d);
-      });
-      timer=setTimeout(()=>sequence&&i<7?sound(i+1,true):stop(),d*1000);
-      refresh();
-    }
-    buttons.forEach((b,i)=>b.addEventListener("click",()=>{stop();sound(i,false);}));
-    play.addEventListener("click",()=>{
-      const playing=sequencing;stop();
-      if(!playing && window.AudioContext){
-        sequencing=true;
-        play.classList.add("playing");
-        play.textContent="Stop melody";
-        sound(0,true);
-      } else if(!window.AudioContext) pitch.textContent="Audio unavailable";
+    const failed=()=>{error.textContent="Can’t play this track. Try reloading the page.";};
+    toggle.addEventListener("click",async()=>{
+      if(!music.paused){music.pause();return;}
+      error.textContent="";
+      try{await music.play();}catch(e){if(e.name!=="AbortError")failed();}
     });
-    $("#about").addEventListener("keydown",e=>{
-      if(e.key==="Escape")stop();
+    range.addEventListener("input",()=>{
+      music.currentTime=+range.value;
+      update();
     });
-    window.addEventListener("pagehide",stop);
-    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+    ["loadedmetadata","timeupdate","play","pause","ended","seeked"].forEach(name=>music.addEventListener(name,update));
+    music.addEventListener("error",failed);
+    if(music.error)failed();
+    new ResizeObserver(update).observe(wave);
+    update();
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")music.pause();});
+    window.addEventListener("pagehide",()=>music.pause());
     moon.addEventListener("click",()=>{
       phaseFrom=phaseIndex;
       phaseIndex=(phaseIndex+1)%8;
@@ -802,8 +791,12 @@
       touchAt=-10;
       pointer={x:-1000,y:-1000};
     }
-    breath=activeKey<0?0:Math.min(1,(clock-pitchTime)*16)*Math.exp(-3*(clock-pitchTime));
-    if(hero){overture(dt);flute();}
+    if(hero){
+      const pos=music.currentTime/(music.duration||64.35)*(levels.length-1);
+      const value=music.paused||still?0:mix(levels[Math.floor(pos)]||0,levels[Math.ceil(pos)]||0,pos%1);
+      breath=still?0:mix(breath,value,1-Math.exp(-dt*15));
+      overture(dt);nocturne();
+    }
     moveScenes(...canvas(score),dt);
     window.editions.render(clock,pointer,still,dt);
     if(!still)refresh();
@@ -813,7 +806,7 @@
   }
   function start(){
     started=true;
-    if(hero){instrument();readInk();}
+    if(hero){player();readInk();}
     setScenes();
     window.addEventListener("resize",refresh);
     window.addEventListener("scroll",refresh,{passive:true});
@@ -821,7 +814,7 @@
     // Taps briefly connect the nearest stars without intercepting page scroll.
     document.addEventListener("pointerdown",e=>{
       if(e.pointerType!=="touch"||paused()||e.target.closest("button,a")||
-          !e.target.closest(".hero,.detail-hero,.story-block,.detail-visual-frame"))return;
+          !e.target.closest(".hero,.about-section,.detail-hero,.story-block,.detail-visual-frame"))return;
       pointer={x:e.clientX,y:e.clientY};
       touchAt=clock;
     },{passive:true});

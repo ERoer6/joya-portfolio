@@ -10,11 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=saturn1">
-  <link rel="stylesheet" href="lunar.css?v=moon-score1">
+  <link rel="stylesheet" href="lunar.css?v=moonlit-current-3">
   <script defer src="joya.js?v=saturn1"></script>
   <script defer src="editions.js?v=saturn1"></script>
   <script defer src="gesture.js?v=saturn1"></script>
-  <script defer src="lunar.js?v=moon-score1"></script>
+  <script defer src="lunar.js?v=moonlit-current-3"></script>
   <script defer src="projects.js?v=saturn1"></script>
   <script defer src="portfolio.js?v=saturn1"></script>
 </head>
@@ -71,21 +71,24 @@
     </section>
 
     <section class="about-section section-pad" id="about" aria-labelledby="about-title">
+      <canvas class="nocturne" aria-hidden="true"></canvas>
       <div class="about-copy reveal" data-reveal="rise">
         <p class="eyebrow">02 / About me</p>
-        <h2 id="about-title">Code, data<br><em>&amp; the flute.</em></h2>
-        <p class="about-lead">I’m Jiayue Zhang. I studied computer science and now study business analytics at the University of Illinois Urbana-Champaign.</p>
-        <p>I like building tools that let people check the numbers for themselves. In <a href="work.html?project=campus-homes">Campus Homes</a>, you can compare two towns and see how many sales went into each median.</p>
-        <p>I also play the flute. The last syllable of my name sounds like the Mandarin word for “moon,” so I gave each phase a note.</p>
+        <h2 id="about-title">Hi, I’m <em>Joya.</em></h2>
+        <p class="about-lead">I’m Jiayue Zhang, a business analytics student at the University of Illinois Urbana-Champaign with a background in computer science.</p>
+        <p>I build tools that let people check the numbers for themselves. In <a href="work.html?project=campus-homes">Campus Homes</a>, you can compare two towns and see how many sales went into each median.</p>
+        <p>Away from the keyboard, I play the flute. The moons here are a nod to my name. In Mandarin, “yue” sounds like the word for moon.</p>
       </div>
-      <div class="instrument reveal" data-reveal="keys">
-        <canvas class="harmonics" aria-hidden="true"></canvas>
-        <div class="keys" role="group" aria-label="Play a flute note by choosing a moon phase"></div>
-      </div>
-      <div class="listen reveal" data-reveal="keys">
-        <button type="button" id="play">Play melody</button>
-        <div class="track"><span id="pitch" role="status">Synthesized flute · 8 notes</span>
-          <span class="track-line" aria-hidden="true"></span>
+      <div class="soundtrack reveal" data-reveal="music" role="group" aria-label="Portfolio soundtrack">
+        <audio preload="metadata" src="assets/moonlit-current.mp3"></audio>
+        <button type="button" id="play" aria-label="Play Moonlit Current"></button>
+        <div class="record">
+          <div class="record-title"><strong>Moonlit Current</strong><span id="elapsed">0:00 / 1:04</span></div>
+          <div class="scrub">
+            <canvas aria-hidden="true"></canvas>
+            <input type="range" min="0" max="64.35" value="0" step="0.1" aria-label="Seek in Moonlit Current" aria-valuetext="0:00 of 1:04">
+          </div>
+          <span class="audio-error" role="status"></span>
         </div>
       </div>
     </section>
