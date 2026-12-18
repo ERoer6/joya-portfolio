@@ -151,10 +151,10 @@ html.paused .reveal{clip-path:none!important}
 .project-image{aspect-ratio:1.52;isolation:isolate;--cover-bg:#1927ac;--type:white}
 .project-image[data-edition-id]{background:var(--cover-bg)}
 
-.project-image[data-edition-id="01"],.project-image[data-edition-id="08"]{--cover-bg:#102138}
-.project-image[data-edition-id="02"],.project-image[data-edition-id="07"]{--cover-bg:#f5c51b;--type:#102138}
-.project-image[data-edition-id="03"],.project-image[data-edition-id="06"]{--cover-bg:#00a6c7;--type:#09192c}
-.project-image[data-edition-id="04"],.project-image[data-edition-id="05"]{--cover-bg:#e84a3c;--type:#170f19}
+.project-image[data-edition-id="01"],.project-image[data-edition-id="08"]{--cover-bg:var(--ocean);--type:var(--paper)}
+.project-image[data-edition-id="02"],.project-image[data-edition-id="07"]{--cover-bg:var(--lime);--type:var(--ink)}
+.project-image[data-edition-id="03"],.project-image[data-edition-id="06"]{--cover-bg:var(--lagoon);--type:var(--ink)}
+.project-image[data-edition-id="04"],.project-image[data-edition-id="05"]{--cover-bg:var(--wine);--type:var(--paper)}
 .project-image::after{display:none}
 .project-image-tag{color:var(--type);background:none;left:4%;top:6%;padding:0;font:600 clamp(.6rem,.78vw,.76rem) Menlo,monospace}
 .project-card .project-arrow{right:4%;bottom:6%;color:var(--type);background:none;border:1px solid currentColor;border-radius:50%;width:40px;height:40px}
@@ -280,59 +280,24 @@ html.viewing{overflow:hidden}
  .project-card .project-arrow{width:26px;height:26px}
 }
 
-/* The night sky provides the dark ink for all three poster colours. */
-:root{--ink:#101931;--cobalt:#101931;--blue:#0c4764;--lime:#f5c51b;--orange:#e84a3c;--lagoon:#00a6c7;--violet:#d4edf0;--paper:#fff9e9}
-.hero,.detail-hero{background:radial-gradient(ellipse at 72% 54%,#135067 0%,#10314b 33%,#101931 74%)}
-.hero-deck,.detail-subtitle,.detail-label-row{color:#e6f5f5}
-#moon{box-shadow:0 0 34px #f5c51b5c,0 0 88px #f5c51b44}
-.site-nav a.current,.hero h1 em,.detail-hero[data-accent] h1 em{color:var(--lime)}
-.about-section{background:radial-gradient(ellipse at 27% 45%,#fffdf4 4%,#d9f2ed 58%,#bce6ed)}
-.about-copy em,.section-intro h2 em{color:#00697e}
-.keys button.on{background:var(--lime);color:var(--ink)}
-.approach-card:nth-child(3){background:var(--lagoon)}
-.approach-card:not(:first-child) p{color:var(--ink)}
-.approach-card:first-child p{color:#e3f2ff}
-.detail-credit .eyebrow{color:var(--blue)}
-.detail-next:hover{background:#0b3851}
-.project-card-link:is(:hover,:focus-visible) h3{color:#007089}
-.hero .hero-actions .button:hover,.contact-inner .button:hover{background:white;color:var(--ink)}
-.site-nav .nav-contact:hover{background:var(--lime);color:var(--ink)}
-.contact-section{background:linear-gradient(140deg,#101931 32%,#103e50)}
 /* Keep the source out of the drawing until the ink has unfolded. */
 :is(.project-image,.hero-piece) .work-sample{visibility:hidden;opacity:0;inset:18% 13% 17%}
 .hero-piece .zoom-cue{z-index:2}
 .project-card.previewing .work-sample{background:#f7f3e6;box-shadow:inset 0 0 0 1px #10213826;padding:max(48px,10%) 4% 3%}
 .project-image-tag,.work-caption{pointer-events:none}
 .project-card:not(.previewing) .peek{background:transparent;box-shadow:inset 0 0 0 1px currentColor}
-.project-card:has([data-edition-id="01"],[data-edition-id="08"]) .peek:not(:hover,[aria-pressed=true]){color:var(--paper)}
+.project-card:has([data-edition-id="01"],[data-edition-id="04"],[data-edition-id="05"],[data-edition-id="08"]) .peek:not(:hover,[aria-pressed=true]){color:var(--paper)}
 .project-card:not(.previewing) .peek:hover{background:var(--paper);color:var(--ink)}
 .project-card .peek:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
 .peek[aria-pressed=true]{border:1px solid var(--ink)}
 .about-copy .eyebrow{color:var(--blue)}
 
-/* Solar poster – yellow stock, vermilion headline and a blue offset print. */
-.site-header,.hero,.detail-hero,.approach-section{background:var(--lime);color:var(--ink)}
-.site-header{border-bottom:1px solid #10193160}
-.site-header::after{background:var(--orange)}
-#motion,#motion::before,.site-nav a span,.hero-deck,.hero .text-link span,.detail-label-row,.back-link,.detail-subtitle{color:var(--ink)}
-.site-nav a:not(.nav-contact)::after{background:var(--orange)}
-.site-nav .nav-contact,.hero .text-link,.menu-toggle,.back-link,.detail-label-row span+span{border-color:var(--ink)}
-.menu-toggle span{background:var(--ink)}
-.site-nav .nav-contact:is(:hover,.current),.hero-actions .button{background:var(--ink);color:var(--paper)}
-.site-nav .nav-contact:is(:hover,.current) span{color:var(--lime)}
-.site-nav a:is(:hover,.current):not(.nav-contact),#motion:hover,.hero .text-link:hover{color:#7f2016}
-:is(.site-header,.hero,.detail-hero) :focus-visible{outline-color:var(--ink)}
-.hero h1 em,.detail-hero[data-accent] h1 em,.approach-section h2 em{color:#cc3529}
-.hero-stop,.approach-card:nth-child(3){background:var(--lagoon)}
-.hero h1 em{font-weight:500}
-.hero-actions .button{box-shadow:5px 5px 0 var(--orange)}
-.hero .hero-actions .button:hover{box-shadow:7px 7px 0 var(--lagoon)}
 .cover{mix-blend-mode:normal}
 .print,.halo{width:90%;top:7%;bottom:auto;left:6%;aspect-ratio:1;border-radius:50%;mask:none}
 .print{background:var(--ink);overflow:hidden}
 .print img,.print .gesture{mix-blend-mode:screen}
-.print::after{background:linear-gradient(155deg,#fffdf6 44%,#9de4f8 84%,#00a6c7)}
-.halo{display:block;transform:translate(2.6%,-2.6%);background:var(--lagoon);border:none;box-shadow:-2.2vw 2.2vw 0 var(--orange)}
+.print::after{background:linear-gradient(155deg,#fffdf6 44%,#b4e5ec 84%,#69bbcc)}
+.halo{display:block;transform:translate(2.6%,-2.6%);background:var(--lime);border:none;box-shadow:-2.2vw 2.2vw 0 var(--orange)}
 .halo::before,.halo::after{border-color:#10193199}
 .halo::before{inset:-4%}
 .halo::after{inset:-7%}
@@ -340,24 +305,72 @@ html.viewing{overflow:hidden}
 #moon span{background:var(--ink);color:var(--paper);padding:6px 9px}
 .hero-piece{--type:var(--ink)}
 .hero-piece .zoom-cue:hover,.hero-piece:hover .zoom-cue{background:var(--ink);color:var(--lime)}
-.about-section{background:var(--paper);border-block:2px solid var(--ink)}
-.about-copy em{color:#942039}
-.portrait img{mask:none}
-.approach-card:nth-child(2){background:var(--orange)}
-.approach-card:nth-child(2) :is(p,h3,.approach-no){color:#120e19}
+.portrait img{height:auto;mask:none}
 @media(max-width:800px){
- .site-nav{background:var(--lime);border-top:1px solid var(--ink)}
- .site-nav a{border-color:#10193155}
+ .site-nav{background:var(--wine);border-top:1px solid #fff7e44d}
+ .site-nav a{border-color:#fff7e44d}
  .cover{margin-top:14px;translate:-1% 0;mask:none;max-height:92vw}
  .portrait{width:min(100%,500px,60svh)}
 }
 @media(min-width:801px){
  .cover{height:min(97%,55vw);bottom:max(1%,calc((100% - 55vw)*.43))}
 }
-.about-copy h2 em{color:#8c1f39}
-.work-section{background:var(--lime);--muted:#22243a;--line:#10193166}
-.work-section .project-image{outline:1px solid var(--ink)}
-.work-section .project-image:is([data-edition-id="02"],[data-edition-id="07"]){--cover-bg:var(--paper)}
-.work-section .project-card-link:is(:hover,:focus-visible) h3,.work-section .section-intro h2 em{color:#9f261e}
-.work-section .filter-button.is-active{border-bottom-color:var(--ink)}
+
+/* Shared printing inks for the masthead, artwork and chapter backgrounds. */
+:root{
+ --ink:#101e35; --cobalt:#102540; --blue:#07546d;
+ --wine:#7d2027; --ocean:#095c74; --lagoon:#85c9d3;
+ --lime:#f6bb34; --orange:#e45c29; --paper:#fff8e9;
+ --violet:#c5e5e6; --muted:#394655; --line:#14283855;
+}
+.site-header{background:var(--wine);color:var(--paper);border-bottom:1px solid #461021}
+.site-header::after{background:var(--lime);height:3px}
+.brand,#motion::before,.site-nav a.current,.site-nav a:hover,#motion:hover{color:var(--lime)}
+.brand svg path:last-child{fill:var(--lagoon)}
+#motion{color:var(--paper)}
+.site-nav a span{color:#afe1e6}
+.site-nav .nav-contact{background:var(--lime);color:var(--ink);border-color:transparent}
+.site-nav .nav-contact:is(:hover,.current){background:var(--lagoon);color:var(--ink);border-color:transparent}
+.site-nav .nav-contact span{color:inherit}
+.menu-toggle{border-color:var(--paper)}
+.menu-toggle span{background:var(--paper)}
+.hero,.detail-hero{background:var(--lagoon);color:var(--ink)}
+.hero h1 em,.detail-hero[data-accent] h1 em,.hero .text-link:hover,.hero .text-link span,.section-intro h2 em{color:var(--wine)}
+.hero .text-link,.back-link,.detail-label-row span+span{border-color:var(--ink)}
+.hero-deck,.detail-label-row,.back-link,.detail-subtitle,.hero-piece{color:var(--ink)}
+.hero-actions .button{background:var(--ink);color:var(--paper);box-shadow:5px 5px 0 var(--orange)}
+.hero-actions .button:hover{background:var(--wine);box-shadow:7px 7px 0 var(--lime)}
+.hero-actions .button span{color:var(--lime)}
+.hero-piece{--type:var(--ink)}
+.hero-piece:hover .zoom-cue{background:var(--ink);color:var(--lime)}
+:is(.hero,.detail-hero) :focus-visible{outline-color:var(--wine)}
+.eyebrow .asterisk{color:var(--wine)}
+.work-section{background:var(--paper)}
+.work-section .project-card-link:is(:hover,:focus-visible) h3{color:var(--wine)}
+.work-section .filter-button.is-active{border-bottom-color:var(--wine)}
 .work-section .project-card .peek:focus-visible{outline-color:var(--ink);background:var(--paper);color:var(--ink)}
+.about-section{background:radial-gradient(ellipse 40% 75% at 32% 56%,#fffefa 14%,transparent 100%),#fbe6b9;border-block:1px solid var(--ink)}
+@media(max-width:800px){
+ .about-section{background:radial-gradient(ellipse 76% 33% at 60% 69%,#fffefa 14%,transparent 100%),#fbe6b9}
+}
+.about-copy h2 em{color:var(--ocean)}
+.about-copy p{color:var(--ink)}
+.about-copy .eyebrow,.listen{color:var(--wine)}
+.keys{border-color:#07546d70}
+.keys button{color:var(--blue)}
+.keys button:is(:hover,.on){background:var(--wine);color:var(--paper)}
+.listen button{background:var(--ocean);color:var(--paper)}
+.listen button:hover{background:var(--wine)}
+.approach-section{background:var(--ocean);color:var(--paper)}
+.approach-section .section-intro :is(.eyebrow,em){color:var(--lime)}
+.approach-card:nth-child(1){background:var(--ink);color:var(--paper)}
+.approach-card:first-child p{color:var(--paper)}
+.approach-card:nth-child(2){background:var(--lime)}
+.approach-card:nth-child(3){background:var(--lagoon)}
+.approach-card:not(:first-child),.approach-card:not(:first-child) p{color:var(--ink)}
+.contact-section{background:var(--wine);color:var(--paper)}
+.contact-inner .button:hover{background:var(--lagoon);box-shadow:5px 5px 0 var(--orange)}
+.detail-credit .eyebrow{color:var(--blue)}
+.detail-next:hover{background:var(--ocean)}
+.detail-visual-frame[data-accent]{background:#fbe6b9}
+.detail-visual-frame:is([data-accent="blue"],[data-accent="peach"],[data-accent="sage"],[data-accent="ink"]){background:var(--violet)}
