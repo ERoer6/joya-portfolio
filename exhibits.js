@@ -54,14 +54,15 @@
         result("+0.45 kg","Subtract the original camera mass from the replacement mass. With all other components unchanged, the drone gains 450 grams.")));
     },
     "an1-presentation"(root) {
-      const rows=[["Sutter",1830,23],["Contra Costa",84394,1207],["Yuba",1714,26],["Riverside",107562,2189],["San Joaquin",30633,644]];
-      install(root,tabs(["EVs per port","Registered EVs","Public ports"],"Rank counties by"),i=>{
-        const value=([,ev,ports])=>[ev/ports,ev,ports][i];
-        const sorted=[...rows].sort((a,b)=>value(b)-value(a));
+      // The five observations shown on slide 2, in statewide ranking order.
+      const rows=[["Contra Costa",1,3,69.92],["Alameda",2,3,44.93],["Orange",3,3,44.81],["Riverside",10,2.9,49.14],["Sutter",20,2.4,79.57]];
+      install(root,tabs(["Weighted score","EVs per port"],"Sort the five counties"),i=>{
+        const value=row=>row[2+i];
+        const sorted=[...rows].sort((a,b)=>value(b)-value(a)||a[1]-b[1]);
         return '<div class="county-list">'+sorted.map(row=>
-          `<div class="county"><span>${row[0]}</span>${track(value(row),value(sorted[0]))}<b>${i?number(value(row)):value(row).toFixed(2)}</b></div>`).join("")+'</div>'+
-          result(["Sutter leads on vehicles per port","Riverside has the most EVs in this group","Riverside has the most ports in this group"][i],
-            ["1,830 vehicles divided by 23 ports gives 79.57. A small denominator puts Sutter ahead of much larger markets.","Riverside has 107,562 plug-in vehicles and 2,189 eligible ports. Its ratio is 49.14 vehicles per port.","Port counts measure supply. To estimate queues, we would also need actual charging sessions and time in use."][i]);
+          `<div class="county"><span><small>#${row[1]}</small> ${row[0]}</span>${track(value(row),i?value(sorted[0]):3)}<b>${value(row).toFixed(2)}</b></div>`).join("")+'</div>'+
+          (i ? result("Sutter leads on EVs per port","Sutter has 1,830 registered plug-in vehicles and 23 eligible ports. That gives it 79.57 EVs per port, but this measure accounts for only 40% of the final score.") :
+            result("Three counties to investigate first","Of the nine counties tied at 3.00, Contra Costa had the most EVs per port at 69.92. Alameda followed at 44.93 and Orange at 44.81."));
       });
     },
     "retail-pricing"(root) {

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="t desc">
+<title id="t">Rural prices were higher in 81.9% of matched pairs</title>
+<desc id="desc">Distribution of rural minus city suggested retail prices for 48,327 synthetic item, quarter and division pairs. The largest group had a rural price six to ten cents higher.</desc>
+<rect width="1600" height="900" fill="#0e2434"/>
+<g font-family="Arial, sans-serif" fill="#fff7e5">
+<text x="78" y="95" font-family="monospace" font-weight="bold" font-size="28" letter-spacing="3" fill="#98d9ce">SUGGESTED RETAIL PRICE</text>
+<text x="1520" y="95" text-anchor="end" font-size="28" fill="#b5ccc9">48,327 matched pairs</text>
+<path d="M80 130H1520" stroke="#58747b" stroke-width="2"/>
+<text x="70" y="296" font-size="168" font-weight="bold" letter-spacing="-9" fill="#ffca53">81.9%</text>
+<text x="608" y="220" font-family="Georgia, serif" font-size="60">of pairs had a higher price</text>
+<text x="608" y="290" font-family="Georgia, serif" font-style="italic" font-size="60">in rural stores.</text>
+<text x="80" y="405" fill="#b5ccc9" font-size="28">Number of pairs</text>
+<path d="M80 460H1520" stroke="#45616c" stroke-width="2" stroke-dasharray="5 8"/>
+<path d="M80 590H1520" stroke="#45616c" stroke-width="2" stroke-dasharray="5 8"/>
+<path d="M80 720H1520" stroke="#45616c" stroke-width="2" stroke-dasharray="5 8"/>
+<rect x="117" width="166" y="672.38" height="47.62" fill="#ed8e77"/>
+<text x="200" y="652.38" font-size="40" font-weight="bold" text-anchor="middle">3,663</text>
+<text x="200" y="776" font-size="32" text-anchor="middle">Below city</text>
+<rect x="357" width="166" y="653.69" height="66.31" fill="#c4d0d9"/>
+<text x="440" y="633.69" font-size="40" font-weight="bold" text-anchor="middle">5,101</text>
+<text x="440" y="776" font-size="32" text-anchor="middle">Same price</text>
+<rect x="597" width="166" y="642.29" height="77.71" fill="#82d4c7"/>
+<text x="680" y="622.29" font-size="40" font-weight="bold" text-anchor="middle">5,978</text>
+<text x="680" y="776" font-size="32" text-anchor="middle">+1–5¢</text>
+<rect x="837" width="166" y="461.44" height="258.56" fill="#ffca53"/>
+<text x="920" y="441.44" font-size="40" font-weight="bold" text-anchor="middle">19,889</text>
+<text x="920" y="776" font-size="32" text-anchor="middle">+6–10¢</text>
+<rect x="1077" width="166" y="605.56" height="114.44" fill="#82d4c7"/>
+<text x="1160" y="585.56" font-size="40" font-weight="bold" text-anchor="middle">8,803</text>
+<text x="1160" y="776" font-size="32" text-anchor="middle">+11–20¢</text>
+<rect x="1317" width="166" y="656.39" height="63.61" fill="#82d4c7"/>
+<text x="1400" y="636.39" font-size="40" font-weight="bold" text-anchor="middle">4,893</text>
+<text x="1400" y="776" font-size="32" text-anchor="middle">Over +20¢</text>
+<path d="M80 721H1520" stroke="#b5ccc9" stroke-width="2"/>
+<text x="800" y="855" text-anchor="middle" font-size="28" fill="#b5ccc9">Rural price minus city price · AWG synthetic data</text>
+</g></svg>

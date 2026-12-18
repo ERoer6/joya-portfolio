@@ -102,27 +102,30 @@ window.PORTFOLIO_PROJECTS = [
     slug: "an1-presentation", artwork: "04", accent: "orange",
     title: "California EV Charging", year: "2026", category: "Design & storytelling",
     type: "Team coursework", format: "Data presentation",
-    caption: "58 California counties",
-    collection: "Final presentation", start: 1,
+    caption: "58 counties · Final presentation",
+    collection: "Final presentation", start: 0,
+    deck: "assets/originals/ev-final.pdf",
     pages: [
-      ["assets/originals/an1-1.jpg", "The expansion question", "Our team’s original design sketch frames the decision about where to investigate new public charging capacity."],
-      ["assets/originals/an1-2.jpg", "County rankings", "Sutter, Contra Costa and Yuba lead on registered plug-in vehicles per public port. Growth adds context to the ranking."],
-      ["assets/originals/an1-3.jpg", "Joining the sources", "Each source is summarized at county level before the team joins the tables on a five-digit code."],
-      ["assets/originals/an1-4.jpg", "My validation checks", "I checked the values in four handoffs against both fact tables, county by county."]
+      ["assets/originals/ev-final-1.png", "EV charging expansion in California", "Our team screened 58 counties for a charging operator entering the California market."],
+      ["assets/originals/ev-final-2.png", "Nine counties tied for first", "Contra Costa, Alameda and Orange led the nine counties with perfect scores when we broke the tie by vehicles per public port."],
+      ["assets/originals/ev-final-3.png", "Why Sutter ranked 20th", "Sutter scored three points for vehicles per port and two for each remaining indicator. Applying the four weights gave it 2.40 out of 3."],
+      ["assets/originals/ev-final-4.png", "One row per county", "We summarized each source before joining the four tables on the five-digit county code. This kept individual stations from multiplying vehicle counts."],
+      ["assets/originals/ev-final-5.png", "My validation checks", "The Contra Costa example traces five inputs back to their source tables. After the missing housing field was restored, the checks found no discrepancies."],
+      ["assets/originals/ev-final-6.png", "The fieldwork shortlist", "The inset locates Contra Costa and Alameda in the Bay Area. Orange is farther south. The next step is to check peak-hour use and drive times to potential sites."]
     ],
-    subtitle: "A county shortlist for a charging network deciding where to investigate demand.",
-    question: "Where are the most vehicles sharing each public port?",
-    summary: "Sutter County had only 1,830 registered plug-in vehicles in our data, yet it led the ranking with 79.57 vehicles per port. Looking at the number of vehicles alone would have sent a field team somewhere else.",
-    role: "I validated the four source tables against both versions of our county warehouse. In my M7 notebook, I checked county keys, duplicates and differences in the measures passed between teammates.",
-    tools: "BigQuery, SQL, Python and Jupyter",
-    exhibit: ["Change the ranking", "Reorder the five counties with the most vehicles per public port. Each view uses the same five counties.", "Team 07 results. We paired 2025 registrations with September 2026 public, operational Level 2 and DC fast ports. The dates differ, so the ratio is a screening measure."],
-    note: ["How did we handle a ZIP area in two counties?", "We assigned each ZIP area to the county with the largest geographic overlap. If two areas tied, we used the smaller county code. We flagged unmatched stations. This makes the join reproducible, but a boundary location can still be assigned to the wrong side. I would verify those stations individually before a site visit."],
+    subtitle: "How four indicators changed where a charging operator should look first.",
+    question: "Why did the county with the most EVs per port finish 20th?",
+    summary: "Sutter had 79.57 registered plug-in vehicles for every eligible public charging port. That ratio put it first on one measure. When we included vehicle density, traffic and housing, Sutter scored 2.40 out of 3. Contra Costa, Alameda and Orange each scored 3.00 and led our shortlist.",
+    role: "I checked the team’s four source tables against both versions of the county warehouse. I also designed the presentation’s validation example so a reader could trace Contra Costa’s score back to the five inputs behind it.",
+    tools: "SQL, Python, DuckDB and Jupyter",
+    exhibit: ["Compare the rankings", "Switch between our weighted score and EVs per port for the five counties on slide 2. The numbers beside the county names show their statewide rank in the final model.", "The weighted score uses all 58 counties. Equal scores are ordered by unrounded EVs per port, then by county code. Port availability alone cannot tell us how long drivers wait."],
+    note: ["How did we handle a ZIP area in two counties?", "We assigned each ZIP area to the county with the largest geographic overlap. If two areas tied, we used the smaller county code. We flagged unmatched stations. I would verify stations near a county boundary before a site visit."],
     story: [
-      ["Choose a denominator", "One station can serve several vehicles at once. We counted eligible ports and divided county plug-in registrations by that count. Counties needed at least one eligible port to enter the ranking."],
-      ["Check the join", "We summarized registrations, ports, traffic and housing by five-digit county code. For ZIP areas crossing a boundary, we used the largest geographic overlap. Our team restored a missing multifamily housing measure before the final check."],
-      ["Decide where to visit", "The final checks found no missing keys, duplicate keys or mismatched values. Sutter, Contra Costa and Yuba led the ratio ranking. A site decision would still need utilization, home-charging access and local traffic evidence."]
+      ["Build a fair comparison", "We counted eligible public ports and summarized registrations, traffic and housing for each county. Each indicator earned one, two or three points depending on where the county fell among the 58 counties."],
+      ["Check the inputs", "A column check caught a missing multifamily housing field. After the fix, I verified all 58 county values against the source. The checks found no missing keys, duplicate keys or differences in the values we compared."],
+      ["Narrow the search", "EVs per port and EVs per 1,000 housing units each carried 40% of the score. Traffic intensity and the share of multifamily housing each carried 10%. Nine counties earned 3.00. We used EVs per port to decide which three to investigate first."]
     ],
-    details: ["4 source tables", "58 county keys", "2 warehouse versions"],
+    details: ["58 counties", "4 indicators", "9 tied at 3.00"],
     credit: "BADM 554, DataBridge, AN1 Team 07. Jiayue Zhang, Nattacha Pensangon, Milly Cao and Yifan Wang. Team sources include vehicle registrations, public charging records, Caltrans traffic counts and county housing data. Codex helped draft the slides."
   },
   {
@@ -131,11 +134,12 @@ window.PORTFOLIO_PROJECTS = [
     type: "Practicum coursework", format: "Data preparation",
     caption: "103,680 synthetic price rows",
     pair: "assets/originals/retail-pair.csv", guide: "assets/originals/retail-readme.txt",
-    collection: "Coursework", start: 0,
+    collection: "Synthetic pricing data", start: 0,
+    distribution: "assets/price-gaps.csv",
     pages: [
-      ["assets/originals/retail-notes.png", "Handwritten analysis notes", "My notes on preserving leading zeros in product codes and checking a merge. Download two rows from the synthetic export to compare prices and sales."]
+      ["assets/price-gaps.svg", "City and rural prices", "I recalculated the gaps from my coursework CSV for this portfolio. Of 48,327 pairs with both prices, 39,563 had a higher rural price. I excluded 3,513 pairs missing both prices."]
     ],
-    subtitle: "A retail data check that catches double-counted sales without losing regional prices.",
+    subtitle: "A price comparison across store types reveals how easily one sales total can get counted twice.",
     question: "When do two rows represent one sale total?",
     summary: "A retailer needs city and rural prices side by side. In the synthetic data, both rows also carry the same sales dollars. A simple sum across store types would double the reported revenue.",
     role: "I built an analysis table for my BADM 550 assignment, matched private-label products with national equivalents and documented how to aggregate volume safely. I checked every pair again for this portfolio.",
@@ -148,7 +152,7 @@ window.PORTFOLIO_PROJECTS = [
       ["Preserve both uses", "I kept both rows for price comparisons. For sales totals, I first checked the pair and took one shared value per group. I left missing amounts unreported. The two paths answer different business questions from one table."]
     ],
     details: ["103,680 rows", "51,840 pairs", "43,226 price differences"],
-    credit: "Individual data preparation exercise within the BADM 550 AWG practicum. All aggregate checks here use the course’s synthetic data. The interactive example illustrates the aggregation rule."
+    credit: "Individual data preparation exercise within the BADM 550 AWG practicum. All aggregate checks here use the course’s synthetic data. The chart is a new analysis of the original export. The example uses the two rows for a single item."
   },
   {
     slug: "life-english", artwork: "08", accent: "ink",

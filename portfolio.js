@@ -122,7 +122,7 @@
       <button type="button" data-step="1" aria-label="Next item">→</button>
     </div>` : "";
     return `
-      <div class="originals" data-source="${project.slug}" role="region" aria-label="Original project work" ${video?'id="film"':''}>
+      <div class="originals" data-source="${project.slug}" role="region" aria-label="Project materials" ${video?'id="film"':''}>
         <div class="source-heading"><span>${escapeHtml(project.collection)}</span>${steps}</div>
         <div class="source-stage">
           ${video ? `<video controls playsinline preload="metadata" aria-label="FORGE demonstration with English narration and open captions" poster="${pages[0][0]}" ></video>` : ""}
@@ -134,7 +134,13 @@
         </div>
         ${pages.length > 1 ? `<div class="filmstrip" aria-label="Choose a page">${pages.map(([src,name],i)=>`<button type="button" data-page-index="${i}" aria-label="${i+1}. ${escapeHtml(name)}" title="${escapeHtml(name)}"><img src="${src}" loading="lazy" alt=""><span>${mark(i)}</span></button>`).join("")}</div>` : ""}
         ${video ? `<details class="transcript"><summary>Read the transcript</summary>${transcript.map(([time,line])=>`<p><button type="button" data-time="${time}" aria-label="Play from ${Math.floor(time)} seconds">${Math.floor(time/60)}:${twoDigits(Math.floor(time%60))}</button> ${escapeHtml(line)}</p>`).join("")}</details>` : ""}
-        ${pair ? `<div class="source-files"><a href="${pair}" download>Download two original rows (CSV) ↓</a><a href="${guide}" target="_blank" rel="noopener">Read the data notes ↗</a></div>` : ""}
+        ${project.deck ? `<div class="source-files"><a href="${project.deck}" target="_blank" rel="noopener">Open all six slides (PDF) ↗</a></div>` : ""}
+        ${pair ? `<table class="raw-pair">
+          <caption>Original CSV excerpt · Item 101632 · Q1 · CV</caption>
+          <thead><tr><th>Store</th><th>Price ($)</th><th>Sales ($)</th><th>Cases</th></tr></thead>
+          <tbody><tr><td>City</td><td>2.19</td><td>2742.86</td><td>158</td></tr><tr><td>Rural</td><td>2.25</td><td>2742.86</td><td>158</td></tr></tbody>
+        </table>
+        <div class="source-files"><a href="${pair}" download>Source rows (CSV) ↓</a><a href="${project.distribution}" download>Price gaps (CSV) ↓</a><a href="${guide}" target="_blank" rel="noopener">Data notes ↗</a></div>` : ""}
       </div>
       <dialog id="reader" aria-label="Enlarged project work">
         <div class="reader-bar">${steps}<button type="button" class="size-toggle" aria-pressed="false">Zoom in</button><a target="_blank" rel="noopener">Original ↗</a><button type="button" class="dismiss">Close ×</button></div>
@@ -171,7 +177,7 @@
       index = (i+pages.length)%pages.length;
       const [src,name,caption] = pages[index];
       const film = !!video && index===0;
-      opener.classList.toggle('page-preview', /\/(paper-|retail-|poster-|life-expression|life-practice)/.test(src));
+      opener.classList.toggle('page-preview', /\/(paper-|poster-|life-expression|life-practice)/.test(src));
       opener.classList.toggle('phone-preview', src.includes('/phone-'));
       if(video) {
         if(!film) video.pause();
